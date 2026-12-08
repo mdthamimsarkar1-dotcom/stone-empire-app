@@ -11,9 +11,10 @@ st.set_page_config(page_title="Stone Empire Inventory", page_icon="🏛️", lay
 # --- CONNECT TO GOOGLE SHEETS ---
 @st.cache_resource
 def get_worksheet():
+    base_url = "https://googleapis.com" + "/auth/"
     scopes = [
-        "https://googleapis.com",
-        "https://googleapis.com"
+        base_url + "spreadsheets",
+        base_url + "drive"
     ]
     creds_dict = json.loads(st.secrets["gcp_service_account"])
     creds = Credentials.from_service_account_info(creds_dict, scopes=scopes)
