@@ -7,9 +7,10 @@ import gspread
 # Page Configuration
 st.set_page_config(page_title="Stone Empire Inventory", page_icon="🏛️", layout="wide")
 
-# Hide Streamlit Branding for Clean Look
+# --- PREMIUM COLORFUL & BOLD STYLING ---
 st.markdown("""
     <style>
+    /* Hide Streamlit Default Branding */
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
     header {visibility: hidden;}
@@ -17,6 +18,86 @@ st.markdown("""
     [data-testid="stToolbar"] {visibility: hidden !important;}
     [data-testid="stDecoration"] {display: none;}
     [data-testid="stStatusWidget"] {visibility: hidden;}
+
+    /* Main Marble/Light Gray Background */
+    .stApp {
+        background-color: #EEF2F6;
+    }
+
+    /* Royal Navy & Gold Header Banner */
+    .company-banner {
+        background: linear-gradient(135deg, #0F2C59 0%, #1B427A 100%);
+        padding: 22px 25px;
+        border-radius: 12px;
+        border-bottom: 5px solid #D4AF37;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        margin-bottom: 20px;
+        text-align: center;
+    }
+    .company-banner h1 {
+        color: #FFFFFF !important;
+        font-size: 32px !important;
+        font-weight: 900 !important;
+        letter-spacing: 1px;
+        margin: 0 !important;
+    }
+    .company-banner p {
+        color: #F3C623 !important;
+        font-size: 18px !important;
+        font-weight: 700 !important;
+        margin: 5px 0 0 0 !important;
+    }
+
+    /* Section Headers (Bold & Colorful) */
+    h2, h3 {
+        color: #0F2C59 !important;
+        font-weight: 800 !important;
+        border-left: 5px solid #D4AF37;
+        padding-left: 10px;
+    }
+
+    /* Make All Form Labels, Checkboxes & Inputs Extra Bold & Large */
+    label, .stCheckbox label p, .stSelectbox label p, .stTextInput label p, .stNumberInput label p {
+        font-size: 16px !important;
+        font-weight: 800 !important;
+        color: #0F2C59 !important;
+    }
+
+    /* Input Boxes Styling */
+    input[type="text"], input[type="number"], input[type="password"] {
+        font-size: 16px !important;
+        font-weight: 700 !important;
+        color: #111827 !important;
+        background-color: #FFFFFF !important;
+        border: 2px solid #CBD5E1 !important;
+        border-radius: 8px !important;
+    }
+
+    /* Submit Button Styling (Vibrant Emerald Green) */
+    div.stButton > button, div[data-testid="stFormSubmitButton"] > button {
+        background: linear-gradient(90deg, #059669 0%, #10B981 100%) !important;
+        color: #FFFFFF !important;
+        font-size: 18px !important;
+        font-weight: 900 !important;
+        padding: 12px 20px !important;
+        border-radius: 10px !important;
+        border: none !important;
+        box-shadow: 0 4px 10px rgba(5, 150, 105, 0.3) !important;
+        transition: 0.3s;
+    }
+    div.stButton > button:hover, div[data-testid="stFormSubmitButton"] > button:hover {
+        background: linear-gradient(90deg, #047857 0%, #059669 100%) !important;
+        transform: translateY(-1px);
+    }
+
+    /* Form Container Card */
+    [data-testid="stForm"] {
+        background-color: #FFFFFF;
+        padding: 20px;
+        border-radius: 12px;
+        border-top: 4px solid #0F2C59;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
     </style>
 """, unsafe_allow_html=True)
 
@@ -46,10 +127,13 @@ def load_data():
 
 df = load_data()
 
-# App Header
-st.title("🏛️ Stone Empire Marketing Sdn Bhd")
-st.markdown("### Slab Inventory & Cutting Wastage Management System")
-st.divider()
+# --- CUSTOM COLORFUL BANNER ---
+st.markdown("""
+    <div class="company-banner">
+        <h1>🏛️ STONE EMPIRE MARKETING SDN BHD</h1>
+        <p>Slab Inventory & Cutting Wastage Management System</p>
+    </div>
+""", unsafe_allow_html=True)
 
 col1, col2 = st.columns([1.1, 1.6])
 
@@ -58,54 +142,54 @@ with col1:
     st.subheader("👷 Worker Entry Form")
     with st.form("stock_entry_form", clear_on_submit=True):
         category = st.selectbox(
-            "Material Category:", 
+            "1. Material Category:", 
             ["Marble", "Neolith", "Genesis", "Granite", "Quartz"]
         )
-        slab_name = st.text_input("Slab Name / Code (e.g., Volakas, Grigio Monty):")
+        slab_name = st.text_input("2. Slab Name / Code (e.g., Volakas, Grigio Monty):")
         
-        st.markdown("*Select Entry Type, Pieces & Slab Size:*")
+        st.markdown("<p style='color:#B45309; font-weight:900; font-size:17px; margin-top:10px;'>3. Select Entry Type, Pieces & Slab Size:</p>", unsafe_allow_html=True)
         st.divider()
         
         # 1. Stock In
         c1, c2 = st.columns([1.3, 1])
         with c1:
-            chk_in = st.checkbox("Stock In (New Arrival)")
+            chk_in = st.checkbox("📥 Stock In (New Arrival)")
         with c2:
             pcs_in = st.number_input("In Pcs:", min_value=0, step=1, key="in_pcs")
-        size_in = st.text_input("Slab Size for Stock In (e.g., 10x5 ft):", key="size_in")
+        size_in = st.text_input("📐 Slab Size for Stock In (e.g., 10x5 ft):", key="size_in")
         st.divider()
             
         # 2. Stock Available
         c3, c4 = st.columns([1.3, 1])
         with c3:
-            chk_avail = st.checkbox("Stock Available")
+            chk_avail = st.checkbox("📦 Stock Available")
         with c4:
             pcs_avail = st.number_input("Avail Pcs:", min_value=0, step=1, key="avail_pcs")
-        size_avail = st.text_input("Slab Size for Available (e.g., 10x5 ft):", key="size_avail")
+        size_avail = st.text_input("📐 Slab Size for Available (e.g., 10x5 ft):", key="size_avail")
         st.divider()
             
         # 3. Today Slabs Cutting
         c5, c6 = st.columns([1.3, 1])
         with c5:
-            chk_today = st.checkbox("Today Slabs Cutting")
+            chk_today = st.checkbox("🪚 Today Slabs Cutting")
         with c6:
             pcs_today = st.number_input("Today Cut Pcs:", min_value=0, step=1, key="today_pcs")
-        size_today = st.text_input("Slab Size for Today Cutting (e.g., 10x5 ft):", key="size_today")
+        size_today = st.text_input("📐 Slab Size for Today Cutting (e.g., 10x5 ft):", key="size_today")
         st.divider()
             
         # 4. Stock Out (Cutting)
         c7, c8 = st.columns([1.3, 1])
         with c7:
-            chk_out = st.checkbox("Stock Out (Cutting)")
+            chk_out = st.checkbox("📤 Stock Out (Cutting)")
         with c8:
             pcs_out = st.number_input("Out Pcs:", min_value=0, step=1, key="out_pcs")
-        size_out = st.text_input("Slab Size for Stock Out (e.g., 10x5 ft):", key="size_out")
+        size_out = st.text_input("📐 Slab Size for Stock Out (e.g., 10x5 ft):", key="size_out")
         st.divider()
             
-        wastage = st.number_input("Cutting Wastage (Sq.ft):", min_value=0.0, step=0.5)
-        remarks = st.text_input("Project / Remarks (Optional):")
+        wastage = st.number_input("♻️ Cutting Wastage (Sq.ft):", min_value=0.0, step=0.5)
+        remarks = st.text_input("📝 Project / Remarks (Optional):")
         
-        submitted = st.form_submit_button("✅ Submit Entry", use_container_width=True)
+        submitted = st.form_submit_button("✅ SUBMIT ENTRY TO DATABASE", use_container_width=True)
 
         if submitted:
             if slab_name.strip() == "":
@@ -166,28 +250,3 @@ with col2:
         
         summary["Net Balance (In - Out)"] = summary["Stock In"] - summary["Stock Out (Cutting)"]
         summary = summary.reset_index()
-        
-        st.dataframe(summary, use_container_width=True, hide_index=True)
-        
-        # --- LOCKED ADMIN EDIT / DELETE SECTION ---
-        st.divider()
-        st.markdown("#### 🔒 Admin Zone: Edit or Delete Entries")
-        admin_pin = st.text_input("Enter Admin PIN to Unlock:", type="password", placeholder="**")
-        
-        if admin_pin == "2026":
-            st.success("🔓 Admin Mode Unlocked")
-            edited_df = st.data_editor(df, num_rows="dynamic", use_container_width=True, key="editor")
-            
-            if st.button("💾 Save Corrections"):
-                sheet.clear()
-                headers = ["Date & Time", "Category", "Slab Name", "Slab Size", "Entry Type", "Pieces", "Wastage (Sq.ft)", "Remarks"]
-                sheet.append_row(headers)
-                if not edited_df.empty:
-                    edited_df = edited_df.fillna("")
-                    sheet.append_rows(edited_df.values.tolist())
-                st.success("✅ Google Sheet updated!")
-                st.rerun()
-        elif admin_pin != "":
-            st.error("❌ Incorrect Admin PIN!")
-    else:
-        st.info("No records yet in Google Sheets. Add an entry from the left form!")
