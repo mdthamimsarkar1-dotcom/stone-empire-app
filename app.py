@@ -6,7 +6,18 @@ import gspread
 
 # Page Configuration
 st.set_page_config(page_title="Stone Empire Inventory", page_icon="🏛️", layout="wide")
-
+# Hide Streamlit Branding for Clean Professional Look
+st.markdown("""
+    <style>
+    #MainMenu {visibility: hidden;}
+    footer {visibility: hidden;}
+    header {visibility: hidden;}
+    .stDeployButton {display:none;}
+    [data-testid="stToolbar"] {visibility: hidden !important;}
+    [data-testid="stDecoration"] {display:none;}
+    [data-testid="stStatusWidget"] {visibility: hidden;}
+    </style>
+""", unsafe_allow_html=True)
 # --- CONNECT TO GOOGLE SHEETS ---
 @st.cache_resource
 def get_worksheet():
