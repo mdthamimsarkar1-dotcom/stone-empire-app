@@ -1,16 +1,37 @@
 import streamlit as st
 import pandas as pd
 from datetime import datetime
-import os
+import json
+import gspread
+from google.oauth2.service_account import Credentials
 
 # Page Configuration
 st.set_page_config(page_title="Stone Empire Inventory", page_icon="🏛️", layout="wide")
 
-DATA_FILE = "stone_empire_stock.csv"
+# --- CONNECT TO GOOGLE SHEETS ---
+@st.cache_resource
+def get_worksheet():
+    scopes = [
+        "https://googleapis.com",
+        "https://googleapis.com"
+    ]
+    creds_dict = json.loads(st.secrets["gcp_service_account"])
+    creds = Credentials.from_service_account_info(creds_dict, scopes=scopes)
+    client = gspread.authorize(creds)
+    sheet = client.open("Stone_Empire_Database").sheet1
+    return sheet
 
+try:
+    sheet = get_worksheet()
+except Exception as e:
+    st.error(f"⚠️ Google Sheet Connection Error: {e}")
+    st.stop()
+
+# Load existing data from Google Sheet
 def load_data():
-    if os.path.exists(DATA_FILE):
-        return pd.read_csv(DATA_FILE)
+    records = sheet.get_all_records()
+    if records:
+        return pd.DataFrame(records)
     else:
         return pd.DataFrame(columns=[
             "Date & Time", "Category", "Slab Name", "Entry Type", "Pieces", "Wastage (Sq.ft)", "Remarks"
@@ -35,9 +56,8 @@ with col1:
         )
         slab_name = st.text_input("Slab Name / Code (e.g., Volakas, Grigio Monty):")
         
-        st.markdown("*Select Entry Type (Tick one, multiple, or all):*")
+        st.markdown("**Select Entry Type (Tick one, multiple, or all):**")
         
-        # 4 Checkboxes with individual piece inputs
         c1, c2 = st.columns([1.3, 1])
         with c1:
             chk_in = st.checkbox("Stock In (New Arrival)")
@@ -75,23 +95,22 @@ with col1:
             else:
                 entry_time = datetime.now().strftime("%Y-%m-%d %H:%M")
                 clean_name = slab_name.strip().title()
-                new_rows = []
+                rows_to_append = []
                 
-                # Add rows for whichever boxes are ticked
                 if chk_in:
-                    new_rows.append({"Date & Time": entry_time, "Category": category, "Slab Name": clean_name, "Entry Type": "Stock In (New Arrival)", "Pieces": pcs_in, "Wastage (Sq.ft)": 0.0, "Remarks": remarks})
+                    rows_to_append.append([entry_time, category, clean_name, "Stock In (New Arrival)", int(pcs_in), 0.0, remarks])
                 if chk_avail:
-                    new_rows.append({"Date & Time": entry_time, "Category": category, "Slab Name": clean_name, "Entry Type": "Stock Available", "Pieces": pcs_avail, "Wastage (Sq.ft)": 0.0, "Remarks": remarks})
+                    rows_to_append.append([entry_time, category, clean_name, "Stock Available", int(pcs_avail), 0.0, remarks])
                 if chk_today:
-                    new_rows.append({"Date & Time": entry_time, "Category": category, "Slab Name": clean_name, "Entry Type": "Today Slabs Cutting", "Pieces": pcs_today, "Wastage (Sq.ft)": wastage, "Remarks": remarks})
+                    rows_to_append.append([entry_time, category, clean_name, "Today Slabs Cutting", int(pcs_today), float(wastage), remarks])
                 if chk_out:
-                    # Attach wastage to Stock Out only if Today Cutting wasn't also ticked (to avoid double counting)
-                    w_val = 0.0 if chk_today else wastage
-                    new_rows.append({"Date & Time": entry_time, "Category": category, "Slab Name": clean_name, "Entry Type": "Stock Out (Cutting)", "Pieces": pcs_out, "Wastage (Sq.ft)": w_val, "Remarks": remarks})
+                    w_val = 0.0 if chk_today else float(wastage)
+                    rows_to_append.append([entry_time, category, clean_name, "Stock Out (Cutting)", int(pcs_out), w_val, remarks])
                 
-                df = pd.concat([df, pd.DataFrame(new_rows)], ignore_index=True)
-                df.to_csv(DATA_FILE, index=False)
-                st.success(f"✅ Saved entries for {clean_name}!")
+                for r in rows_to_append:
+                    sheet.append_row(r)
+                    
+                st.success(f"✅ Permanently Saved to Google Sheets for {clean_name}!")
                 st.rerun()
 
 # --- RIGHT COLUMN: BOSS LIVE DASHBOARD ---
@@ -99,12 +118,13 @@ with col2:
     st.subheader("📊 Boss Live Stock Summary")
     
     if not df.empty:
-        type_col = "Entry Type" if "Entry Type" in df.columns else "Action"
+        df["Pieces"] = pd.to_numeric(df["Pieces"], errors="coerce").fillna(0)
+        df["Wastage (Sq.ft)"] = pd.to_numeric(df["Wastage (Sq.ft)"], errors="coerce").fillna(0.0)
         
-        stock_in = df[df[type_col] == "Stock In (New Arrival)"].groupby(["Category", "Slab Name"])["Pieces"].sum()
-        stock_avail_log = df[df[type_col] == "Stock Available"].groupby(["Category", "Slab Name"])["Pieces"].sum()
-        today_cutting = df[df[type_col] == "Today Slabs Cutting"].groupby(["Category", "Slab Name"])["Pieces"].sum()
-        stock_out = df[df[type_col] == "Stock Out (Cutting)"].groupby(["Category", "Slab Name"])["Pieces"].sum()
+        stock_in = df[df["Entry Type"] == "Stock In (New Arrival)"].groupby(["Category", "Slab Name"])["Pieces"].sum()
+        stock_avail_log = df[df["Entry Type"] == "Stock Available"].groupby(["Category", "Slab Name"])["Pieces"].sum()
+        today_cutting = df[df["Entry Type"] == "Today Slabs Cutting"].groupby(["Category", "Slab Name"])["Pieces"].sum()
+        stock_out = df[df["Entry Type"] == "Stock Out (Cutting)"].groupby(["Category", "Slab Name"])["Pieces"].sum()
         total_wastage = df.groupby(["Category", "Slab Name"])["Wastage (Sq.ft)"].sum()
         
         summary = pd.DataFrame({
@@ -122,12 +142,17 @@ with col2:
         
         # --- EDIT / DELETE WRONG ENTRIES ---
         st.divider()
-        st.markdown("#### ✏️ Edit or Delete Entries (Click cell to fix mistakes)")
+        st.markdown("#### ✏️ Edit or Delete Entries (Updates Google Sheet directly)")
         edited_df = st.data_editor(df, num_rows="dynamic", use_container_width=True, key="editor")
         
         if st.button("💾 Save Corrections"):
-            edited_df.to_csv(DATA_FILE, index=False)
-            st.success("✅ Corrections saved and stock updated!")
+            sheet.clear()
+            headers = ["Date & Time", "Category", "Slab Name", "Entry Type", "Pieces", "Wastage (Sq.ft)", "Remarks"]
+            sheet.append_row(headers)
+            if not edited_df.empty:
+                edited_df = edited_df.fillna("")
+                sheet.append_rows(edited_df.values.tolist())
+            st.success("✅ Google Sheet updated!")
             st.rerun()
     else:
-        st.info("No records yet. Add an entry from the left form to see live stock calculations!")
+        st.info("No records yet in Google Sheets. Add an entry from the left form!")
