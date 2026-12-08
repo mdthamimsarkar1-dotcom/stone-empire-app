@@ -3,7 +3,6 @@ import pandas as pd
 from datetime import datetime
 import json
 import gspread
-from google.oauth2.service_account import Credentials
 
 # Page Configuration
 st.set_page_config(page_title="Stone Empire Inventory", page_icon="🏛️", layout="wide")
@@ -11,14 +10,8 @@ st.set_page_config(page_title="Stone Empire Inventory", page_icon="🏛️", lay
 # --- CONNECT TO GOOGLE SHEETS ---
 @st.cache_resource
 def get_worksheet():
-    base_url = "https://googleapis.com" + "/auth/"
-    scopes = [
-        base_url + "spreadsheets",
-        base_url + "drive"
-    ]
     creds_dict = json.loads(st.secrets["gcp_service_account"])
-    creds = Credentials.from_service_account_info(creds_dict, scopes=scopes)
-    client = gspread.authorize(creds)
+    client = gspread.service_account_from_dict(creds_dict)
     sheet = client.open("Stone_Empire_Database").sheet1
     return sheet
 
