@@ -6,18 +6,20 @@ import gspread
 
 # Page Configuration
 st.set_page_config(page_title="Stone Empire Inventory", page_icon="🏛️", layout="wide")
-# Hide Streamlit Branding for Clean Professional Look
+
+# Hide Streamlit Branding for Clean Look
 st.markdown("""
     <style>
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
     header {visibility: hidden;}
-    .stDeployButton {display:none;}
+    .stDeployButton {display: none;}
     [data-testid="stToolbar"] {visibility: hidden !important;}
-    [data-testid="stDecoration"] {display:none;}
+    [data-testid="stDecoration"] {display: none;}
     [data-testid="stStatusWidget"] {visibility: hidden;}
     </style>
 """, unsafe_allow_html=True)
+
 # --- CONNECT TO GOOGLE SHEETS ---
 @st.cache_resource
 def get_worksheet():
@@ -39,7 +41,7 @@ def load_data():
         return pd.DataFrame(records)
     else:
         return pd.DataFrame(columns=[
-            "Date & Time", "Category", "Slab Name", "Entry Type", "Pieces", "Wastage (Sq.ft)", "Remarks"
+            "Date & Time", "Category", "Slab Name", "Slab Size", "Entry Type", "Pieces", "Wastage (Sq.ft)", "Remarks"
         ])
 
 df = load_data()
@@ -49,7 +51,7 @@ st.title("🏛️ Stone Empire Marketing Sdn Bhd")
 st.markdown("### Slab Inventory & Cutting Wastage Management System")
 st.divider()
 
-col1, col2 = st.columns([1, 1.6])
+col1, col2 = st.columns([1.1, 1.6])
 
 # --- LEFT COLUMN: WORKER ENTRY FORM ---
 with col1:
@@ -61,31 +63,44 @@ with col1:
         )
         slab_name = st.text_input("Slab Name / Code (e.g., Volakas, Grigio Monty):")
         
-        st.markdown("**Select Entry Type (Tick one, multiple, or all):**")
+        st.markdown("*Select Entry Type, Pieces & Slab Size:*")
+        st.divider()
         
+        # 1. Stock In
         c1, c2 = st.columns([1.3, 1])
         with c1:
             chk_in = st.checkbox("Stock In (New Arrival)")
         with c2:
             pcs_in = st.number_input("In Pcs:", min_value=0, step=1, key="in_pcs")
+        size_in = st.text_input("Slab Size for Stock In (e.g., 10x5 ft):", key="size_in")
+        st.divider()
             
+        # 2. Stock Available
         c3, c4 = st.columns([1.3, 1])
         with c3:
             chk_avail = st.checkbox("Stock Available")
         with c4:
             pcs_avail = st.number_input("Avail Pcs:", min_value=0, step=1, key="avail_pcs")
+        size_avail = st.text_input("Slab Size for Available (e.g., 10x5 ft):", key="size_avail")
+        st.divider()
             
+        # 3. Today Slabs Cutting
         c5, c6 = st.columns([1.3, 1])
         with c5:
             chk_today = st.checkbox("Today Slabs Cutting")
         with c6:
             pcs_today = st.number_input("Today Cut Pcs:", min_value=0, step=1, key="today_pcs")
+        size_today = st.text_input("Slab Size for Today Cutting (e.g., 10x5 ft):", key="size_today")
+        st.divider()
             
+        # 4. Stock Out (Cutting)
         c7, c8 = st.columns([1.3, 1])
         with c7:
             chk_out = st.checkbox("Stock Out (Cutting)")
         with c8:
             pcs_out = st.number_input("Out Pcs:", min_value=0, step=1, key="out_pcs")
+        size_out = st.text_input("Slab Size for Stock Out (e.g., 10x5 ft):", key="size_out")
+        st.divider()
             
         wastage = st.number_input("Cutting Wastage (Sq.ft):", min_value=0.0, step=0.5)
         remarks = st.text_input("Project / Remarks (Optional):")
@@ -103,14 +118,18 @@ with col1:
                 rows_to_append = []
                 
                 if chk_in:
-                    rows_to_append.append([entry_time, category, clean_name, "Stock In (New Arrival)", int(pcs_in), 0.0, remarks])
+                    s_in = size_in.strip() if size_in.strip() else "Standard"
+                    rows_to_append.append([entry_time, category, clean_name, s_in, "Stock In (New Arrival)", int(pcs_in), 0.0, remarks])
                 if chk_avail:
-                    rows_to_append.append([entry_time, category, clean_name, "Stock Available", int(pcs_avail), 0.0, remarks])
+                    s_av = size_avail.strip() if size_avail.strip() else "Standard"
+                    rows_to_append.append([entry_time, category, clean_name, s_av, "Stock Available", int(pcs_avail), 0.0, remarks])
                 if chk_today:
-                    rows_to_append.append([entry_time, category, clean_name, "Today Slabs Cutting", int(pcs_today), float(wastage), remarks])
+                    s_td = size_today.strip() if size_today.strip() else "Standard"
+                    rows_to_append.append([entry_time, category, clean_name, s_td, "Today Slabs Cutting", int(pcs_today), float(wastage), remarks])
                 if chk_out:
+                    s_ot = size_out.strip() if size_out.strip() else "Standard"
                     w_val = 0.0 if chk_today else float(wastage)
-                    rows_to_append.append([entry_time, category, clean_name, "Stock Out (Cutting)", int(pcs_out), w_val, remarks])
+                    rows_to_append.append([entry_time, category, clean_name, s_ot, "Stock Out (Cutting)", int(pcs_out), w_val, remarks])
                 
                 for r in rows_to_append:
                     sheet.append_row(r)
@@ -123,14 +142,19 @@ with col2:
     st.subheader("📊 Boss Live Stock Summary")
     
     if not df.empty:
+        if "Slab Size" not in df.columns:
+            df["Slab Size"] = "Standard"
+        df["Slab Size"] = df["Slab Size"].replace("", "Standard").fillna("Standard")
         df["Pieces"] = pd.to_numeric(df["Pieces"], errors="coerce").fillna(0)
         df["Wastage (Sq.ft)"] = pd.to_numeric(df["Wastage (Sq.ft)"], errors="coerce").fillna(0.0)
         
-        stock_in = df[df["Entry Type"] == "Stock In (New Arrival)"].groupby(["Category", "Slab Name"])["Pieces"].sum()
-        stock_avail_log = df[df["Entry Type"] == "Stock Available"].groupby(["Category", "Slab Name"])["Pieces"].sum()
-        today_cutting = df[df["Entry Type"] == "Today Slabs Cutting"].groupby(["Category", "Slab Name"])["Pieces"].sum()
-        stock_out = df[df["Entry Type"] == "Stock Out (Cutting)"].groupby(["Category", "Slab Name"])["Pieces"].sum()
-        total_wastage = df.groupby(["Category", "Slab Name"])["Wastage (Sq.ft)"].sum()
+        group_cols = ["Category", "Slab Name", "Slab Size"]
+        
+        stock_in = df[df["Entry Type"] == "Stock In (New Arrival)"].groupby(group_cols)["Pieces"].sum()
+        stock_avail_log = df[df["Entry Type"] == "Stock Available"].groupby(group_cols)["Pieces"].sum()
+        today_cutting = df[df["Entry Type"] == "Today Slabs Cutting"].groupby(group_cols)["Pieces"].sum()
+        stock_out = df[df["Entry Type"] == "Stock Out (Cutting)"].groupby(group_cols)["Pieces"].sum()
+        total_wastage = df.groupby(group_cols)["Wastage (Sq.ft)"].sum()
         
         summary = pd.DataFrame({
             "Stock In": stock_in,
@@ -145,19 +169,25 @@ with col2:
         
         st.dataframe(summary, use_container_width=True, hide_index=True)
         
-        # --- EDIT / DELETE WRONG ENTRIES ---
+        # --- LOCKED ADMIN EDIT / DELETE SECTION ---
         st.divider()
-        st.markdown("#### ✏️ Edit or Delete Entries (Updates Google Sheet directly)")
-        edited_df = st.data_editor(df, num_rows="dynamic", use_container_width=True, key="editor")
+        st.markdown("#### 🔒 Admin Zone: Edit or Delete Entries")
+        admin_pin = st.text_input("Enter Admin PIN to Unlock:", type="password", placeholder="**")
         
-        if st.button("💾 Save Corrections"):
-            sheet.clear()
-            headers = ["Date & Time", "Category", "Slab Name", "Entry Type", "Pieces", "Wastage (Sq.ft)", "Remarks"]
-            sheet.append_row(headers)
-            if not edited_df.empty:
-                edited_df = edited_df.fillna("")
-                sheet.append_rows(edited_df.values.tolist())
-            st.success("✅ Google Sheet updated!")
-            st.rerun()
+        if admin_pin == "2026":
+            st.success("🔓 Admin Mode Unlocked")
+            edited_df = st.data_editor(df, num_rows="dynamic", use_container_width=True, key="editor")
+            
+            if st.button("💾 Save Corrections"):
+                sheet.clear()
+                headers = ["Date & Time", "Category", "Slab Name", "Slab Size", "Entry Type", "Pieces", "Wastage (Sq.ft)", "Remarks"]
+                sheet.append_row(headers)
+                if not edited_df.empty:
+                    edited_df = edited_df.fillna("")
+                    sheet.append_rows(edited_df.values.tolist())
+                st.success("✅ Google Sheet updated!")
+                st.rerun()
+        elif admin_pin != "":
+            st.error("❌ Incorrect Admin PIN!")
     else:
         st.info("No records yet in Google Sheets. Add an entry from the left form!")
