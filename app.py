@@ -53,14 +53,14 @@ h2, h3 {
     font-size: clamp(18px, 3vw, 24px) !important;
 }
 
-label, .stCheckbox label p, .stSelectbox label p, .stTextInput label p, .stNumberInput label p, .stRadio label p, .stDateInput label p {
+label, .stCheckbox label p, .stSelectbox label p, .stTextInput label p, .stTextArea label p, .stNumberInput label p, .stDateInput label p {
     font-size: 15px !important;
     font-weight: 800 !important;
     color: #0F2C59 !important;
 }
 
-input[type="text"], input[type="number"], input[type="password"] {
-    font-size: 16px !important;
+input[type="text"], input[type="number"], input[type="password"], textarea {
+    font-size: 15px !important;
     font-weight: 700 !important;
     color: #111827 !important;
     background-color: #FFFFFF !important;
@@ -118,8 +118,9 @@ div.stButton > button:hover, div[data-testid="stFormSubmitButton"] > button:hove
 st.markdown(css_code, unsafe_allow_html=True)
 
 EXPECTED_HEADERS = (
-    "Date & Time", "Category", "Slab Name", "Slab Size",
-    "Entry Type", "Pieces", "Wastage (Sq.ft)", "Remarks"
+    "Date & Time", "Category", "Stock In Slab", "Available Slab",
+    "Today Cutting Slab", "Stock Out Slab", "Slab Size",
+    "Entry Type", "Pieces", "Project Name"
 )
 
 # --- CONNECT TO GOOGLE SHEETS ---
@@ -159,10 +160,9 @@ def load_data():
     df_temp = df_temp.loc[:, ~df_temp.columns.duplicated()]
     for col in EXPECTED_HEADERS:
         if col not in df_temp.columns:
-            df_temp[col] = 0 if col in ("Pieces", "Wastage (Sq.ft)") else ""
+            df_temp[col] = 0 if col == "Pieces" else ""
     df_temp["Slab Size"] = df_temp["Slab Size"].astype(str).str.strip()
     df_temp["Pieces"] = pd.to_numeric(df_temp["Pieces"], errors="coerce").fillna(0)
-    df_temp["Wastage (Sq.ft)"] = pd.to_numeric(df_temp["Wastage (Sq.ft)"], errors="coerce").fillna(0.0)
     return df_temp
 
 df = load_data()
@@ -182,7 +182,6 @@ col1, col2 = st.columns((1.1, 1.6))
 with col1:
     st.subheader("👷 Worker Entry Form")
     
-    # Live Quick Sq.ft Calculator (Instant Preview before submitting)
     with st.expander("📐 Instant Slab Sq.ft Calculator (Click to Check Size)", expanded=True):
         qc1, qc2 = st.columns(2)
         quick_size = qc1.text_input("Size (mm):", value="2200x4000", key="q_size")
@@ -203,15 +202,15 @@ with col1:
             "1. Material Category:",
             ("Marble", "Neolith", "Genesis", "Granite", "Quartz", "Sintered Stone", "Onyx")
         )
-        slab_name = st.text_input("2. Slab Name / Code (Optional - e.g., Volakas, Grigio Monty):")
         
-        st.markdown("<p style='color:#B45309; font-weight:900; font-size:16px; margin-top:10px;'>3. Fill Any Entry Type, Pieces & Slab Size:</p>", unsafe_allow_html=True)
+        st.markdown("<p style='color:#B45309; font-weight:900; font-size:16px; margin-top:10px;'>2. Fill Any Section Below (Slab Name, Pieces & Size):</p>", unsafe_allow_html=True)
         st.divider()
         
-        # 1. Stock In
+        # 1. Stock In (New Arrival)
         c1, c2 = st.columns((1.3, 1))
         chk_in = c1.checkbox("📥 Stock In (New Arrival)")
         pcs_in = c2.number_input("In Pcs:", min_value=0, step=1, key="in_pcs")
+        name_in = st.text_input("Stock In Slab Name:", placeholder="e.g. Volakas White", key="name_in")
         size_in = st.text_input("Slab Size for Stock In (e.g. 2200x4000):", key="size_in")
         st.divider()
             
@@ -219,76 +218,96 @@ with col1:
         c3, c4 = st.columns((1.3, 1))
         chk_avail = c3.checkbox("📦 Stock Available")
         pcs_avail = c4.number_input("Avail Pcs:", min_value=0, step=1, key="avail_pcs")
+        name_avail = st.text_input("Available Slab Name:", placeholder="e.g. Grigio Monty", key="name_avail")
         size_avail = st.text_input("Slab Size for Available (e.g. 2200x4000):", key="size_avail")
         st.divider()
             
-        # 3. Today Slabs Cutting
+        # 3. Today Slabs Cutting (Supports 8-10 slab names)
         c5, c6 = st.columns((1.3, 1))
         chk_today = c5.checkbox("🪚 Today Slabs Cutting")
         pcs_today = c6.number_input("Today Cut Pcs:", min_value=0, step=1, key="today_pcs")
+        name_today = st.text_area(
+            "Today Cutting Slab Names (8-10 items allowed):",
+            placeholder="e.g. Volakas, Calacatta, Nero Marquina, Carrara, Statuario...",
+            height=90,
+            key="name_today"
+        )
         size_today = st.text_input("Slab Size for Today Cutting (e.g. 2200x4000):", key="size_today")
         st.divider()
             
-        # 4. Stock Out (Cutting)
+        # 4. Stock Out (Cutting) (Supports 8-10 slab names)
         c7, c8 = st.columns((1.3, 1))
         chk_out = c7.checkbox("📤 Stock Out (Cutting)")
         pcs_out = c8.number_input("Out Pcs:", min_value=0, step=1, key="out_pcs")
+        name_out = st.text_area(
+            "Stock Out Slab Names (8-10 items allowed):",
+            placeholder="e.g. Volakas, Calacatta, Nero Marquina, Carrara, Statuario...",
+            height=90,
+            key="name_out"
+        )
         size_out = st.text_input("Slab Size for Stock Out (e.g. 2200x4000):", key="size_out")
         st.divider()
             
-        wastage = st.number_input("♻️ Cutting Wastage (Sq.ft):", min_value=0.0, step=0.5)
-        remarks = st.text_input("📝 Project / Remarks (Optional):")
+        # Project Name Box (Supports 8-10 project names)
+        project_names = st.text_area(
+            "🏗️ Project Names (8-10 projects allowed):",
+            placeholder="e.g. Pavilion Damansara, TRX Tower, Genting SkyWorlds, Sunway Velocity...",
+            height=90,
+            key="project_names"
+        )
         
         submitted = st.form_submit_button("✅ SUBMIT ENTRY TO DATABASE", use_container_width=True)
 
         if submitted:
             entry_time = datetime.now(kl_tz).strftime("%Y-%m-%d %H:%M")
-            clean_name = slab_name.strip().title() if slab_name.strip() else "General Slab"
+            proj_clean = ", ".join([p.strip() for p in project_names.splitlines() if p.strip()]) if project_names.strip() else "-"
             rows_to_append = list()
             
-            # Ensure headers exist in Google Sheet
             if not sheet.get_all_values():
                 sheet.append_row(list(EXPECTED_HEADERS))
 
-            if chk_in or pcs_in > 0 or size_in.strip():
+            if chk_in or pcs_in > 0 or name_in.strip() or size_in.strip():
+                n_in = name_in.strip().title() if name_in.strip() else "General Slab"
                 s_in = size_in.strip() if size_in.strip() else "Standard"
                 _, sq_in = calc_sqft(s_in, pcs_in)
-                note_in = f"{remarks} ({sq_in} Sq.ft)".strip() if sq_in > 0 else remarks
-                rows_to_append.append(list((entry_time, category, clean_name, s_in, "Stock In (New Arrival)", int(pcs_in), 0.0, note_in)))
+                size_label_in = f"{s_in} ({sq_in} Sq.ft)" if sq_in > 0 else s_in
+                rows_to_append.append(list((entry_time, category, n_in, "-", "-", "-", size_label_in, "Stock In (New Arrival)", int(pcs_in), proj_clean)))
                 
-            if chk_avail or pcs_avail > 0 or size_avail.strip():
+            if chk_avail or pcs_avail > 0 or name_avail.strip() or size_avail.strip():
+                n_av = name_avail.strip().title() if name_avail.strip() else "General Slab"
                 s_av = size_avail.strip() if size_avail.strip() else "Standard"
                 _, sq_av = calc_sqft(s_av, pcs_avail)
-                note_av = f"{remarks} ({sq_av} Sq.ft)".strip() if sq_av > 0 else remarks
-                rows_to_append.append(list((entry_time, category, clean_name, s_av, "Stock Available", int(pcs_avail), 0.0, note_av)))
+                size_label_av = f"{s_av} ({sq_av} Sq.ft)" if sq_av > 0 else s_av
+                rows_to_append.append(list((entry_time, category, "-", n_av, "-", "-", size_label_av, "Stock Available", int(pcs_avail), proj_clean)))
                 
-            if chk_today or pcs_today > 0 or size_today.strip():
+            if chk_today or pcs_today > 0 or name_today.strip() or size_today.strip():
+                n_td = ", ".join([x.strip().title() for x in name_today.splitlines() if x.strip()]) if name_today.strip() else "General Slab"
                 s_td = size_today.strip() if size_today.strip() else "Standard"
                 _, sq_td = calc_sqft(s_td, pcs_today)
-                note_td = f"{remarks} ({sq_td} Sq.ft)".strip() if sq_td > 0 else remarks
-                rows_to_append.append(list((entry_time, category, clean_name, s_td, "Today Slabs Cutting", int(pcs_today), float(wastage), note_td)))
+                size_label_td = f"{s_td} ({sq_td} Sq.ft)" if sq_td > 0 else s_td
+                rows_to_append.append(list((entry_time, category, "-", "-", n_td, "-", size_label_td, "Today Slabs Cutting", int(pcs_today), proj_clean)))
                 
-            if chk_out or pcs_out > 0 or size_out.strip():
+            if chk_out or pcs_out > 0 or name_out.strip() or size_out.strip():
+                n_ot = ", ".join([x.strip().title() for x in name_out.splitlines() if x.strip()]) if name_out.strip() else "General Slab"
                 s_ot = size_out.strip() if size_out.strip() else "Standard"
                 _, sq_ot = calc_sqft(s_ot, pcs_out)
-                note_ot = f"{remarks} ({sq_ot} Sq.ft)".strip() if sq_ot > 0 else remarks
-                w_val = 0.0 if (chk_today or pcs_today > 0) else float(wastage)
-                rows_to_append.append(list((entry_time, category, clean_name, s_ot, "Stock Out (Cutting)", int(pcs_out), w_val, note_ot)))
+                size_label_ot = f"{s_ot} ({sq_ot} Sq.ft)" if sq_ot > 0 else s_ot
+                rows_to_append.append(list((entry_time, category, "-", "-", "-", n_ot, size_label_ot, "Stock Out (Cutting)", int(pcs_out), proj_clean)))
 
-            # If user only filled Slab Name, Wastage, or Remarks without ticking any box
-            if not rows_to_append:
-                rows_to_append.append(list((entry_time, category, clean_name, "Standard", "General Entry", 0, float(wastage), remarks)))
+            if not rows_to_append and project_names.strip():
+                rows_to_append.append(list((entry_time, category, "-", "-", "-", "-", "Standard", "Project Entry", 0, proj_clean)))
 
-            for r in rows_to_append:
-                sheet.append_row(r)
-            st.success("✅ Entry Saved to Google Sheet!")
-            st.rerun()
+            if rows_to_append:
+                sheet.append_rows(rows_to_append)
+                st.toast("✅ Saved & Live Summary Updated!", icon="🎉")
+                st.rerun()
+            else:
+                st.warning("⚠️ Please fill at least one box before submitting.")
 
 # --- RIGHT COLUMN: BOSS LIVE DASHBOARD, FILTER & DOWNLOAD ---
 with col2:
     st.subheader("📊 Boss Live Stock Summary")
     
-    # Date Filter (All, Day, Week, Month, Year, Custom Date)
     filter_option = st.selectbox(
         "📅 Filter Report By Period:",
         ("All Time", "Today (Daily)", "This Week (7 Days)", "This Month (Monthly)", "This Year (Yearly)", "Custom Date")
@@ -319,52 +338,23 @@ with col2:
             filtered_df = filtered_df.drop(columns=["Parsed_Date"])
 
     if not filtered_df.empty:
+        # Combine active slab name per row for clean summary grouping
+        def get_active_slab(row):
+            for col in ("Stock In Slab", "Available Slab", "Today Cutting Slab", "Stock Out Slab"):
+                val = str(row.get(col, "")).strip()
+                if val and val != "-":
+                    return val
+            return "General Slab"
+
+        filtered_df["Active_Slab"] = filtered_df.apply(get_active_slab, axis=1)
         summary_list = list()
-        grouped = filtered_df.groupby(list(("Category", "Slab Name", "Slab Size")), as_index=False)
+        grouped = filtered_df.groupby(list(("Category", "Active_Slab", "Slab Size")), as_index=False)
         for (cat, s_name, s_size), grp in grouped:
             s_in = grp[grp["Entry Type"] == "Stock In (New Arrival)"]["Pieces"].sum()
             s_av = grp[grp["Entry Type"] == "Stock Available"]["Pieces"].sum()
             s_td = grp[grp["Entry Type"] == "Today Slabs Cutting"]["Pieces"].sum()
             s_ot = grp[grp["Entry Type"] == "Stock Out (Cutting)"]["Pieces"].sum()
-            w_sum = grp["Wastage (Sq.ft)"].sum()
             net_bal = (s_in + s_av) - (s_td + s_ot)
-            _, avail_sqft = calc_sqft(s_size, max(net_bal, 0))
+            projs = ", ".join(sorted(set([str(p) for p in grp["Project Name"] if str(p).strip() and str(p) != "-"])))
             
             summary_list.append({
-                "Category": cat,
-                "Slab Name": s_name,
-                "Slab Size": s_size,
-                "Stock In": int(s_in),
-                "Stock Avail": int(s_av),
-                "Today Cut": int(s_td),
-                "Stock Out": int(s_ot),
-                "Net Balance": int(net_bal),
-                "Balance (Sq.ft)": round(avail_sqft, 2),
-                "Wastage (Sq.ft)": round(w_sum, 2)
-            })
-        st.dataframe(pd.DataFrame(summary_list), use_container_width=True, hide_index=True)
-
-        st.subheader("📋 Detailed Records Log")
-        st.dataframe(filtered_df.iloc[::-1], use_container_width=True, hide_index=True)
-
-        # Download Button for Selected Period
-        csv_export = filtered_df.to_csv(index=False).encode("utf-8")
-        st.download_button(
-            label=f"📥 DOWNLOAD REPORT ({filter_option.upper()})",
-            data=csv_export,
-            file_name=f"Stone_Empire_{filter_option.replace(' ', '')}{now_kl.strftime('%Y-%m-%d')}.csv",
-            mime="text/csv",
-            use_container_width=True
-        )
-    else:
-        st.info("No records found for the selected time period.")
-
-    st.divider()
-    # One-Click Admin Reset (Clears data & keeps headers ready for new entries)
-    with st.expander("🔐 Admin Controls (Reset Database)"):
-        pin_input = st.text_input("Enter Admin PIN:", type="password", placeholder="Enter PIN")
-        if pin_input == "2026":
-            if st.button("🗑️ DELETE ALL DATA & START FRESH", use_container_width=True):
-                sheet.clear()
-                sheet.append_row(list(EXPECTED_HEADERS))
-                st.success("✅ All old data deleted! Ready for fresh entries.")
