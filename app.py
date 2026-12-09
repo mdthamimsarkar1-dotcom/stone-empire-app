@@ -10,7 +10,6 @@ st.set_page_config(page_title="Stone Empire Inventory", page_icon="🏛️", lay
 # --- PREMIUM COLORFUL, BOLD & MOBILE-FRIENDLY STYLING ---
 st.markdown("""
     <style>
-    /* Hide Streamlit Default Branding */
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
     header {visibility: hidden;}
@@ -19,12 +18,10 @@ st.markdown("""
     [data-testid="stDecoration"] {display: none;}
     [data-testid="stStatusWidget"] {visibility: hidden;}
 
-    /* Main Marble/Light Gray Background */
     .stApp {
         background-color: #EEF2F6;
     }
 
-    /* Royal Navy & Gold Header Banner (Responsive for Mobile & PC) */
     .company-banner {
         background: linear-gradient(135deg, #0F2C59 0%, #1B427A 100%);
         padding: 18px 15px;
@@ -49,7 +46,6 @@ st.markdown("""
         margin: 6px 0 0 0 !important;
     }
 
-    /* Section Headers (Bold & Colorful) */
     h2, h3 {
         color: #0F2C59 !important;
         font-weight: 800 !important;
@@ -58,14 +54,12 @@ st.markdown("""
         font-size: clamp(18px, 3vw, 24px) !important;
     }
 
-    /* Make All Form Labels, Checkboxes & Inputs Extra Bold & Clear */
     label, .stCheckbox label p, .stSelectbox label p, .stTextInput label p, .stNumberInput label p {
         font-size: 16px !important;
         font-weight: 800 !important;
         color: #0F2C59 !important;
     }
 
-    /* Input Boxes Styling */
     input[type="text"], input[type="number"], input[type="password"] {
         font-size: 16px !important;
         font-weight: 700 !important;
@@ -75,7 +69,6 @@ st.markdown("""
         border-radius: 8px !important;
     }
 
-    /* Submit & Action Buttons Styling */
     div.stButton > button, div[data-testid="stFormSubmitButton"] > button, div.stDownloadButton > button {
         background: linear-gradient(90deg, #059669 0%, #10B981 100%) !important;
         color: #FFFFFF !important;
@@ -92,7 +85,6 @@ st.markdown("""
         transform: translateY(-1px);
     }
 
-    /* Form Container Card */
     [data-testid="stForm"] {
         background-color: #FFFFFF;
         padding: 18px;
@@ -247,3 +239,12 @@ with col2:
             "Stock Available (Checked)": stock_avail_log,
             "Today Cutting": today_cutting,
             "Stock Out (Cutting)": stock_out,
+            "Wastage (Sq.ft)": total_wastage
+        }).fillna(0)
+        
+        summary["Net Balance (In - Out)"] = summary["Stock In"] - summary["Stock Out (Cutting)"]
+        summary = summary.reset_index()
+        
+        st.dataframe(summary, use_container_width=True, hide_index=True)
+        
+        # --- 1-CLICK EXCEL/CSV DOWNLOAD BUTTON ---
