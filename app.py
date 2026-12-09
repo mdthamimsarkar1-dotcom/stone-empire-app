@@ -2,8 +2,7 @@ import streamlit as st
 import pandas as pd
 import gspread
 from google.oauth2.service_account import Credentials
-from datetime import datetime
-import pytz
+from datetime import datetime, timezone, timedelta
 import re
 
 st.set_page_config(
@@ -118,7 +117,7 @@ st.markdown(
 )
 
 df = load_data()
-kl_tz = pytz.timezone("Asia/Kuala_Lumpur")
+kl_tz = timezone(timedelta(hours=8))
 today_str = datetime.now(kl_tz).strftime("%Y-%m-%d")
 
 total_in = df[df["Entry Type"] == "Stock In"]["Pieces"].sum() if not df.empty else 0
