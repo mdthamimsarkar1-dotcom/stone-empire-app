@@ -13,7 +13,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-st.markdown("""
+css_style = """
 <style>
     .stApp {
         background-color: #F4F6F9;
@@ -101,7 +101,6 @@ st.markdown("""
         padding: 10px 24px;
         border-radius: 8px;
         width: 100%;
-        transition: all 0.3s ease;
     }
     div.stButton > button:first-child:hover {
         background: #D4AF37;
@@ -126,7 +125,8 @@ st.markdown("""
         .sqft-highlight { font-size: 17px; }
     }
 </style>
-""", unsafe_allow_html=True)
+"""
+st.markdown(css_style, unsafe_allow_html=True)
 
 SHEET_NAME = "Stone_Empire_Database"
 EXPECTED_HEADERS = [
@@ -181,12 +181,8 @@ def calculate_sqft(size_str, pieces=1):
         return round(per_slab_sqft, 2), round(total_sqft, 2)
     return 0.0, 0.0
 
-st.markdown("""
-<div class="brand-header">
-    <div class="brand-title">🏛️ STONE EMPIRE MARKETING SDN BHD</div>
-    <div class="brand-subtitle">Slab Inventory & CNC Cutting Wastage Management System</div>
-</div>
-""", unsafe_allow_html=True)
+header_html = '<div class="brand-header"><div class="brand-title">🏛️ STONE EMPIRE MARKETING SDN BHD</div><div class="brand-subtitle">Slab Inventory & CNC Cutting Wastage Management System</div></div>'
+st.markdown(header_html, unsafe_allow_html=True)
 
 df = load_data()
 
@@ -233,7 +229,8 @@ with left_col:
 
     per_sqft, total_sqft = calculate_sqft(slab_size, pieces)
     if per_sqft > 0:
-        st.markdown(f'<div class="sqft-box"><div style="font-size:12px; color:#CBD5E0; text-transform:uppercase;">📐 Auto Calculated Area</div><div class="sqft-highlight">{total_sqft:,.2f} Sq.ft</div><div style="font-size:12px; color:#E2E8F0;">({per_sqft:,.2f} Sq.ft per slab)</div></div>', unsafe_allow_html=True)
+        sqft_html = f'<div class="sqft-box"><div style="font-size:12px; color:#CBD5E0; text-transform:uppercase;">📐 Auto Calculated Area</div><div class="sqft-highlight">{total_sqft:,.2f} Sq.ft</div><div style="font-size:12px; color:#E2E8F0;">({per_sqft:,.2f} Sq.ft per slab)</div></div>'
+        st.markdown(sqft_html, unsafe_allow_html=True)
     else:
         st.info("💡 Enter Slab Size as WidthxHeight (e.g. 2200x4000) to see auto Sq.ft.")
 
