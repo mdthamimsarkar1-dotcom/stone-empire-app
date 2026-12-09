@@ -223,6 +223,11 @@ with col2:
         if "Slab Size" not in df.columns:
             df["Slab Size"] = "Standard"
         df["Slab Size"] = df["Slab Size"].replace("", "Standard").fillna("Standard")
+        df.columns = df.columns.astype(str).str.strip()
+        if "Pieces" not in df.columns:
+            df["Pieces"] = 0
+        if "Wastage (Sq.ft)" not in df.columns:
+            df["Wastage (Sq.ft)"] = 0
         df["Pieces"] = pd.to_numeric(df["Pieces"], errors="coerce").fillna(0)
         df["Wastage (Sq.ft)"] = pd.to_numeric(df["Wastage (Sq.ft)"], errors="coerce").fillna(0.0)
         
