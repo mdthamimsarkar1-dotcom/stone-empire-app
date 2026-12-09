@@ -338,7 +338,6 @@ with col2:
             filtered_df = filtered_df.drop(columns=["Parsed_Date"])
 
     if not filtered_df.empty:
-        # Combine active slab name per row for clean summary grouping
         def get_active_slab(row):
             for col in ("Stock In Slab", "Available Slab", "Today Cutting Slab", "Stock Out Slab"):
                 val = str(row.get(col, "")).strip()
@@ -358,3 +357,5 @@ with col2:
             projs = ", ".join(sorted(set([str(p) for p in grp["Project Name"] if str(p).strip() and str(p) != "-"])))
             
             summary_list.append({
+                "Category": cat,
+                "Slab Name": s_name,
