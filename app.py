@@ -121,17 +121,17 @@ css_code = """
 st.markdown(css_code, unsafe_allow_html=True)
 
 SHEET_NAME = "Stone_Empire_Database"
-EXPECTED_HEADERS = [
+EXPECTED_HEADERS = (
     "Date & Time", "Category", "Slab Name", "Slab Size",
     "Entry Type", "Pieces", "Wastage (Sq.ft)", "Remarks"
-]
+)
 
 @st.cache_resource
 def get_gsheet_client():
     s1 = "https://googleapis.com" + "spreadsheets"
     s2 = "https://googleapis.com" + "drive"
     creds_dict = dict(st.secrets["gcp_service_account"])
-    creds = Credentials.from_service_account_info(creds_dict, scopes=[s1, s2])
+    creds = Credentials.from_service_account_info(creds_dict, scopes=(s1, s2))
     return gspread.authorize(creds)
 
 def get_worksheet():
@@ -149,7 +149,7 @@ def load_data():
         df = df.loc[:, ~df.columns.duplicated()]
         for col in EXPECTED_HEADERS:
             if col not in df.columns:
-                df[col] = 0 if col in ["Pieces", "Wastage (Sq.ft)"] else ""
+                df[col] = 0 if col in ("Pieces", "Wastage (Sq.ft)") else ""
         df["Slab Size"] = df["Slab Size"].astype(str).str.strip()
         df["Pieces"] = pd.to_numeric(df["Pieces"], errors="coerce").fillna(0)
         df["Wastage (Sq.ft)"] = pd.to_numeric(df["Wastage (Sq.ft)"], errors="coerce").fillna(0.0)
@@ -222,13 +222,13 @@ with k4:
         unsafe_allow_html=True
     )
 
-left_col, right_col = st.columns([1, 1.4], gap="large")
+left_col, right_col = st.columns((1, 1.4), gap="large")
 
 with left_col:
     st.subheader("📝 Daily Stock & Cutting Entry")
     category = st.selectbox(
         "Stone Category",
-        ["Marble", "Granite", "Quartz", "Sintered Stone", "Onyx", "Travertine", "Other"]
+        ("Marble", "Granite", "Quartz", "Sintered Stone", "Onyx", "Travertine", "Other")
     )
     slab_name = st.text_input("Slab Name / Code", placeholder="e.g. Volakas White / Calacatta Gold")
     col_s1, col_s2 = st.columns(2)
@@ -252,7 +252,7 @@ with left_col:
 
     col_e1, col_e2 = st.columns(2)
     with col_e1:
-        entry_type = st.selectbox("Entry Type", ["Stock In", "Cutting", "Stock Out"])
+        entry_type = st.selectbox("Entry Type", ("Stock In", "Cutting", "Stock Out"))
     with col_e2:
         wastage_sqft = st.number_input("Cutting Wastage (Sq.ft)", min_value=0.0, step=0.5, value=0.0)
 
@@ -266,10 +266,10 @@ with left_col:
                 ws = get_worksheet()
                 existing = ws.get_all_values()
                 if not existing:
-                    ws.append_row(EXPECTED_HEADERS)
+                    ws.append_row(list(EXPECTED_HEADERS))
                 timestamp = datetime.now(kl_tz).strftime("%Y-%m-%d %I:%M %p")
-                auto_note = f"{remarks.strip()} [{total_sqft} Sq.ft]".strip() if total_sqft > 0 else remarks.strip()
-                new_row = [
+                auto_note = f"{remarks.strip()} ({total_sqft} Sq.ft)".strip() if total_sqft > 0 else remarks.strip()
+                new_row = list((
                     timestamp,
                     category,
                     slab_name.strip(),
@@ -278,7 +278,7 @@ with left_col:
                     int(pieces),
                     float(wastage_sqft),
                     auto_note
-                ]
+                ))
                 ws.append_row(new_row)
                 st.success(f"🎉 Saved! {slab_name} ({pieces} Pcs | {total_sqft} Sq.ft) recorded.")
                 st.rerun()
