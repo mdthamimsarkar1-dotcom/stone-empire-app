@@ -13,7 +13,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-css_style = """
+css_code = """
 <style>
     .stApp {
         background-color: #F4F6F9;
@@ -84,14 +84,6 @@ css_style = """
         font-size: 20px;
         font-weight: 800;
     }
-    .section-title {
-        color: #0A192F;
-        font-size: 19px;
-        font-weight: 700;
-        border-left: 4px solid #D4AF37;
-        padding-left: 10px;
-        margin: 18px 0 12px 0;
-    }
     div.stButton > button:first-child {
         background: linear-gradient(135deg, #0A192F 0%, #112240 100%);
         color: #D4AF37;
@@ -126,7 +118,7 @@ css_style = """
     }
 </style>
 """
-st.markdown(css_style, unsafe_allow_html=True)
+st.markdown(css_code, unsafe_allow_html=True)
 
 SHEET_NAME = "Stone_Empire_Database"
 EXPECTED_HEADERS = [
@@ -136,18 +128,15 @@ EXPECTED_HEADERS = [
 
 @st.cache_resource
 def get_gsheet_client():
-    scopes = [
-        "https://googleapis.com",
-        "https://googleapis.com"
-    ]
+    s1 = "https://googleapis.com" + "spreadsheets"
+    s2 = "https://googleapis.com" + "drive"
     creds_dict = dict(st.secrets["gcp_service_account"])
-    creds = Credentials.from_service_account_info(creds_dict, scopes=scopes)
+    creds = Credentials.from_service_account_info(creds_dict, scopes=[s1, s2])
     return gspread.authorize(creds)
 
 def get_worksheet():
     client = get_gsheet_client()
-    sheet = client.open(SHEET_NAME).sheet1
-    return sheet
+    return client.open(SHEET_NAME).sheet1
 
 def load_data():
     try:
@@ -181,8 +170,13 @@ def calculate_sqft(size_str, pieces=1):
         return round(per_slab_sqft, 2), round(total_sqft, 2)
     return 0.0, 0.0
 
-header_html = '<div class="brand-header"><div class="brand-title">🏛️ STONE EMPIRE MARKETING SDN BHD</div><div class="brand-subtitle">Slab Inventory & CNC Cutting Wastage Management System</div></div>'
-st.markdown(header_html, unsafe_allow_html=True)
+st.markdown(
+    '<div class="brand-header">'
+    '<div class="brand-title">🏛️ STONE EMPIRE MARKETING SDN BHD</div>'
+    '<div class="brand-subtitle">Slab Inventory & CNC Cutting Wastage Management System</div>'
+    '</div>',
+    unsafe_allow_html=True
+)
 
 df = load_data()
 
@@ -204,18 +198,34 @@ total_wastage = df["Wastage (Sq.ft)"].sum() if not df.empty else 0.0
 
 k1, k2, k3, k4 = st.columns(4)
 with k1:
-    st.markdown(f'<div class="kpi-card"><div class="kpi-label">📥 Total Stock In</div><div class="kpi-value">{int(total_in)} <span style="font-size:14px;color:#718096;">Pcs</span></div></div>', unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="kpi-card"><div class="kpi-label">📥 Total Stock In</div>'
+        f'<div class="kpi-value">{int(total_in)} <span style="font-size:14px;color:#718096;">Pcs</span></div></div>',
+        unsafe_allow_html=True
+    )
 with k2:
-    st.markdown(f'<div class="kpi-card kpi-card-gold"><div class="kpi-label">📦 Net Stock Available</div><div class="kpi-value">{int(net_available)} <span style="font-size:14px;color:#718096;">Pcs</span></div></div>', unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="kpi-card kpi-card-gold"><div class="kpi-label">📦 Net Stock Available</div>'
+        f'<div class="kpi-value">{int(net_available)} <span style="font-size:14px;color:#718096;">Pcs</span></div></div>',
+        unsafe_allow_html=True
+    )
 with k3:
-    st.markdown(f'<div class="kpi-card"><div class="kpi-label">🪚 Today CNC Cutting</div><div class="kpi-value">{int(today_cutting)} <span style="font-size:14px;color:#718096;">Pcs</span></div></div>', unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="kpi-card"><div class="kpi-label">🪚 Today CNC Cutting</div>'
+        f'<div class="kpi-value">{int(today_cutting)} <span style="font-size:14px;color:#718096;">Pcs</span></div></div>',
+        unsafe_allow_html=True
+    )
 with k4:
-    st.markdown(f'<div class="kpi-card kpi-card-danger"><div class="kpi-label">⚠️ Total Wastage</div><div class="kpi-value">{total_wastage:,.2f} <span style="font-size:14px;color:#718096;">Sq.ft</span></div></div>', unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="kpi-card kpi-card-danger"><div class="kpi-label">⚠️ Total Wastage</div>'
+        f'<div class="kpi-value">{total_wastage:,.2f} <span style="font-size:14px;color:#718096;">Sq.ft</span></div></div>',
+        unsafe_allow_html=True
+    )
 
 left_col, right_col = st.columns([1, 1.4], gap="large")
 
 with left_col:
-    st.markdown('<div class="section-title">📝 Daily Stock & Cutting Entry</div>', unsafe_allow_html=True)
+    st.subheader("📝 Daily Stock & Cutting Entry")
     category = st.selectbox(
         "Stone Category",
         ["Marble", "Granite", "Quartz", "Sintered Stone", "Onyx", "Travertine", "Other"]
@@ -229,8 +239,14 @@ with left_col:
 
     per_sqft, total_sqft = calculate_sqft(slab_size, pieces)
     if per_sqft > 0:
-        sqft_html = f'<div class="sqft-box"><div style="font-size:12px; color:#CBD5E0; text-transform:uppercase;">📐 Auto Calculated Area</div><div class="sqft-highlight">{total_sqft:,.2f} Sq.ft</div><div style="font-size:12px; color:#E2E8F0;">({per_sqft:,.2f} Sq.ft per slab)</div></div>'
-        st.markdown(sqft_html, unsafe_allow_html=True)
+        st.markdown(
+            f'<div class="sqft-box">'
+            f'<div style="font-size:12px; color:#CBD5E0; text-transform:uppercase;">📐 Auto Calculated Area</div>'
+            f'<div class="sqft-highlight">{total_sqft:,.2f} Sq.ft</div>'
+            f'<div style="font-size:12px; color:#E2E8F0;">({per_sqft:,.2f} Sq.ft per slab)</div>'
+            f'</div>',
+            unsafe_allow_html=True
+        )
     else:
         st.info("💡 Enter Slab Size as WidthxHeight (e.g. 2200x4000) to see auto Sq.ft.")
 
@@ -270,3 +286,5 @@ with left_col:
                 st.error(f"Failed to save entry: {e}")
 
 with right_col:
+    st.subheader("📊 Boss Live Stock Summary")
+    if not df.empty:
