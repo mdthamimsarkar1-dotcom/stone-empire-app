@@ -165,7 +165,7 @@ with col1:
         # 3. Today Slabs Cutting
         c5, c6 = st.columns([1.3, 1])
         with c5:
-            chk_today = st.checkbox("🪚 Today Slabs Cutting")
+            chk_today = st.checkbox(" Today Slabs Cutting")
         with c6:
             pcs_today = st.number_input("Today Cut Pcs:", min_value=0, step=1, key="today_pcs")
         size_today = st.text_input("📐 Slab Size for Today Cutting (e.g., 10x5 ft):", key="size_today")
