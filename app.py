@@ -15,104 +15,43 @@ st.set_page_config(
 
 css_code = """
 <style>
-    .stApp {
-        background-color: #F4F6F9;
-    }
+    .stApp { background-color: #F4F6F9; }
     .brand-header {
         background: linear-gradient(135deg, #0A192F 0%, #112240 100%);
-        padding: 22px 20px;
-        border-radius: 12px;
-        border-bottom: 4px solid #D4AF37;
-        text-align: center;
-        margin-bottom: 20px;
-        box-shadow: 0 4px 12px rgba(10, 25, 47, 0.15);
+        padding: 22px 20px; border-radius: 12px;
+        border-bottom: 4px solid #D4AF37; text-align: center;
+        margin-bottom: 20px; box-shadow: 0 4px 12px rgba(10, 25, 47, 0.15);
     }
-    .brand-title {
-        color: #D4AF37;
-        font-size: 26px;
-        font-weight: 800;
-        margin: 0;
-        letter-spacing: 0.5px;
-    }
-    .brand-subtitle {
-        color: #E6F1FF;
-        font-size: 14px;
-        margin-top: 6px;
-        font-weight: 400;
-    }
+    .brand-title { color: #D4AF37; font-size: 26px; font-weight: 800; margin: 0; }
+    .brand-subtitle { color: #E6F1FF; font-size: 14px; margin-top: 6px; }
     .kpi-card {
-        background: #FFFFFF;
-        border-radius: 10px;
-        padding: 16px 18px;
-        border-left: 5px solid #0A192F;
-        border-top: 1px solid #E2E8F0;
-        border-right: 1px solid #E2E8F0;
-        border-bottom: 1px solid #E2E8F0;
-        box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-        margin-bottom: 10px;
+        background: #FFFFFF; border-radius: 10px; padding: 16px 18px;
+        border-left: 5px solid #0A192F; border: 1px solid #E2E8F0;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.05); margin-bottom: 10px;
     }
-    .kpi-card-gold {
-        border-left: 5px solid #D4AF37;
-    }
-    .kpi-card-danger {
-        border-left: 5px solid #C53030;
-    }
-    .kpi-label {
-        color: #4A5568;
-        font-size: 13px;
-        font-weight: 600;
-        text-transform: uppercase;
-        margin-bottom: 4px;
-    }
-    .kpi-value {
-        color: #0A192F;
-        font-size: 24px;
-        font-weight: 800;
-        margin: 0;
-    }
+    .kpi-card-gold { border-left: 5px solid #D4AF37; }
+    .kpi-card-danger { border-left: 5px solid #C53030; }
+    .kpi-label { color: #4A5568; font-size: 13px; font-weight: 600; text-transform: uppercase; margin-bottom: 4px; }
+    .kpi-value { color: #0A192F; font-size: 24px; font-weight: 800; margin: 0; }
     .sqft-box {
         background: linear-gradient(135deg, #0A192F 0%, #172A45 100%);
-        color: #FFFFFF;
-        padding: 14px 18px;
-        border-radius: 10px;
-        border: 1.5px solid #D4AF37;
-        margin: 10px 0 16px 0;
-        text-align: center;
+        color: #FFFFFF; padding: 14px 18px; border-radius: 10px;
+        border: 1.5px solid #D4AF37; margin: 10px 0 16px 0; text-align: center;
     }
-    .sqft-highlight {
-        color: #D4AF37;
-        font-size: 20px;
-        font-weight: 800;
-    }
+    .sqft-highlight { color: #D4AF37; font-size: 20px; font-weight: 800; }
     div.stButton > button:first-child {
         background: linear-gradient(135deg, #0A192F 0%, #112240 100%);
-        color: #D4AF37;
-        border: 1.5px solid #D4AF37;
-        font-weight: 700;
-        font-size: 16px;
-        padding: 10px 24px;
-        border-radius: 8px;
-        width: 100%;
+        color: #D4AF37; border: 1.5px solid #D4AF37; font-weight: 700;
+        font-size: 16px; padding: 10px 24px; border-radius: 8px; width: 100%;
     }
-    div.stButton > button:first-child:hover {
-        background: #D4AF37;
-        color: #0A192F;
-        border-color: #0A192F;
-    }
+    div.stButton > button:first-child:hover { background: #D4AF37; color: #0A192F; }
     .company-footer {
-        text-align: center;
-        padding: 18px 10px;
-        margin-top: 35px;
-        border-top: 2px solid #D4AF37;
-        color: #0A192F;
-        font-weight: 700;
-        font-size: 14px;
-        background-color: #FFFFFF;
-        border-radius: 8px;
+        text-align: center; padding: 18px 10px; margin-top: 35px;
+        border-top: 2px solid #D4AF37; color: #0A192F; font-weight: 700;
+        font-size: 14px; background-color: #FFFFFF; border-radius: 8px;
     }
     @media (max-width: 768px) {
         .brand-title { font-size: 20px; }
-        .brand-subtitle { font-size: 12px; }
         .kpi-value { font-size: 20px; }
         .sqft-highlight { font-size: 17px; }
     }
@@ -179,10 +118,8 @@ st.markdown(
 )
 
 df = load_data()
-
 kl_tz = pytz.timezone("Asia/Kuala_Lumpur")
-now_kl = datetime.now(kl_tz)
-today_str = now_kl.strftime("%Y-%m-%d")
+today_str = datetime.now(kl_tz).strftime("%Y-%m-%d")
 
 total_in = df[df["Entry Type"] == "Stock In"]["Pieces"].sum() if not df.empty else 0
 total_cut = df[df["Entry Type"] == "Cutting"]["Pieces"].sum() if not df.empty else 0
@@ -198,32 +135,15 @@ total_wastage = df["Wastage (Sq.ft)"].sum() if not df.empty else 0.0
 
 k1, k2, k3, k4 = st.columns(4)
 with k1:
-    st.markdown(
-        f'<div class="kpi-card"><div class="kpi-label">📥 Total Stock In</div>'
-        f'<div class="kpi-value">{int(total_in)} <span style="font-size:14px;color:#718096;">Pcs</span></div></div>',
-        unsafe_allow_html=True
-    )
+    st.markdown(f'<div class="kpi-card"><div class="kpi-label">📥 Total Stock In</div><div class="kpi-value">{int(total_in)} <span style="font-size:14px;color:#718096;">Pcs</span></div></div>', unsafe_allow_html=True)
 with k2:
-    st.markdown(
-        f'<div class="kpi-card kpi-card-gold"><div class="kpi-label">📦 Net Stock Available</div>'
-        f'<div class="kpi-value">{int(net_available)} <span style="font-size:14px;color:#718096;">Pcs</span></div></div>',
-        unsafe_allow_html=True
-    )
+    st.markdown(f'<div class="kpi-card kpi-card-gold"><div class="kpi-label">📦 Net Stock Available</div><div class="kpi-value">{int(net_available)} <span style="font-size:14px;color:#718096;">Pcs</span></div></div>', unsafe_allow_html=True)
 with k3:
-    st.markdown(
-        f'<div class="kpi-card"><div class="kpi-label">🪚 Today CNC Cutting</div>'
-        f'<div class="kpi-value">{int(today_cutting)} <span style="font-size:14px;color:#718096;">Pcs</span></div></div>',
-        unsafe_allow_html=True
-    )
+    st.markdown(f'<div class="kpi-card"><div class="kpi-label">🪚 Today CNC Cutting</div><div class="kpi-value">{int(today_cutting)} <span style="font-size:14px;color:#718096;">Pcs</span></div></div>', unsafe_allow_html=True)
 with k4:
-    st.markdown(
-        f'<div class="kpi-card kpi-card-danger"><div class="kpi-label">⚠️ Total Wastage</div>'
-        f'<div class="kpi-value">{total_wastage:,.2f} <span style="font-size:14px;color:#718096;">Sq.ft</span></div></div>',
-        unsafe_allow_html=True
-    )
+    st.markdown(f'<div class="kpi-card kpi-card-danger"><div class="kpi-label">⚠️ Total Wastage</div><div class="kpi-value">{total_wastage:,.2f} <span style="font-size:14px;color:#718096;">Sq.ft</span></div></div>', unsafe_allow_html=True)
 
 left_col, right_col = st.columns((1, 1.4), gap="large")
-
 with left_col:
     st.subheader("📝 Daily Stock & Cutting Entry")
     category = st.selectbox(
@@ -270,14 +190,8 @@ with left_col:
                 timestamp = datetime.now(kl_tz).strftime("%Y-%m-%d %I:%M %p")
                 auto_note = f"{remarks.strip()} ({total_sqft} Sq.ft)".strip() if total_sqft > 0 else remarks.strip()
                 new_row = list((
-                    timestamp,
-                    category,
-                    slab_name.strip(),
-                    slab_size.strip(),
-                    entry_type,
-                    int(pieces),
-                    float(wastage_sqft),
-                    auto_note
+                    timestamp, category, slab_name.strip(), slab_size.strip(),
+                    entry_type, int(pieces), float(wastage_sqft), auto_note
                 ))
                 ws.append_row(new_row)
                 st.success(f"🎉 Saved! {slab_name} ({pieces} Pcs | {total_sqft} Sq.ft) recorded.")
@@ -288,3 +202,72 @@ with left_col:
 with right_col:
     st.subheader("📊 Boss Live Stock Summary")
     if not df.empty:
+        summary_rows = list()
+        grouped = df.groupby(list(("Category", "Slab Name", "Slab Size")), as_index=False)
+        for (cat, s_name, s_size), group in grouped:
+            s_in = group[group["Entry Type"] == "Stock In"]["Pieces"].sum()
+            s_cut = group[group["Entry Type"] == "Cutting"]["Pieces"].sum()
+            s_out = group[group["Entry Type"] == "Stock Out"]["Pieces"].sum()
+            t_cut = group[
+                (group["Entry Type"] == "Cutting") &
+                (group["Date & Time"].astype(str).str.startswith(today_str))
+            ]["Pieces"].sum()
+            wastage = group["Wastage (Sq.ft)"].sum()
+            net_bal = s_in - (s_cut + s_out)
+            _, avail_sqft = calculate_sqft(s_size, max(net_bal, 0))
+            summary_rows.append({
+                "Category": cat,
+                "Slab Name": s_name,
+                "Slab Size": s_size,
+                "Stock In": int(s_in),
+                "Today Cutting": int(t_cut),
+                "Stock Out": int(s_out),
+                "Net Balance (Pcs)": int(net_bal),
+                "Available (Sq.ft)": round(avail_sqft, 2),
+                "Wastage (Sq.ft)": round(wastage, 2)
+            })
+        summary_df = pd.DataFrame(summary_rows)
+        st.dataframe(summary_df, use_container_width=True, hide_index=True)
+
+        st.subheader("🕒 Recent Activity Log")
+        st.dataframe(df.iloc[::-1].head(10), use_container_width=True, hide_index=True)
+    else:
+        st.info("No records found yet. Submit your first stock or cutting entry on the left.")
+
+with st.sidebar:
+    st.markdown("### 🏛️ Stone Empire Controls")
+    st.markdown("---")
+    st.markdown("#### 📥 Export Report")
+    if not df.empty:
+        csv_data = df.to_csv(index=False).encode("utf-8")
+        st.download_button(
+            label="⬇️ Download Full Report (CSV/Excel)",
+            data=csv_data,
+            file_name=f"Stone_Empire_Stock_Report_{today_str}.csv",
+            mime="text/csv",
+            use_container_width=True
+        )
+    else:
+        st.caption("No data available to download.")
+
+    st.markdown("---")
+    st.markdown("#### 🔐 Admin Zone")
+    admin_pin = st.text_input("Enter Admin PIN", type="password", placeholder="**")
+    if admin_pin == "2026":
+        st.success("Admin Verified")
+        if st.button("🗑️ Clear All Database Records", use_container_width=True):
+            try:
+                ws = get_worksheet()
+                ws.clear()
+                ws.append_row(list(EXPECTED_HEADERS))
+                st.success("All old records cleared!")
+                st.rerun()
+            except Exception as e:
+                st.error(f"Error resetting sheet: {e}")
+    elif admin_pin != "":
+        st.error("Incorrect PIN")
+
+st.markdown(
+    '<div class="company-footer">Stone Empire Marketing Sdn Bhd | Slab Inventory & Cutting Wastage Management System</div>',
+    unsafe_allow_html=True
+)
