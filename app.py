@@ -7,7 +7,7 @@ import gspread
 # Page Configuration
 st.set_page_config(page_title="Stone Empire Inventory", page_icon="🏛️", layout="wide")
 
-# --- PREMIUM COLORFUL & BOLD STYLING ---
+# --- PREMIUM COLORFUL, BOLD & MOBILE-FRIENDLY STYLING ---
 st.markdown("""
     <style>
     /* Hide Streamlit Default Branding */
@@ -24,28 +24,29 @@ st.markdown("""
         background-color: #EEF2F6;
     }
 
-    /* Royal Navy & Gold Header Banner */
+    /* Royal Navy & Gold Header Banner (Responsive for Mobile & PC) */
     .company-banner {
         background: linear-gradient(135deg, #0F2C59 0%, #1B427A 100%);
-        padding: 22px 25px;
+        padding: 18px 15px;
         border-radius: 12px;
         border-bottom: 5px solid #D4AF37;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        margin-bottom: 20px;
+        margin-bottom: 18px;
         text-align: center;
     }
     .company-banner h1 {
         color: #FFFFFF !important;
-        font-size: 32px !important;
+        font-size: clamp(20px, 4vw, 32px) !important;
         font-weight: 900 !important;
-        letter-spacing: 1px;
+        letter-spacing: 0.5px;
         margin: 0 !important;
+        line-height: 1.3 !important;
     }
     .company-banner p {
         color: #F3C623 !important;
-        font-size: 18px !important;
+        font-size: clamp(14px, 2.5vw, 18px) !important;
         font-weight: 700 !important;
-        margin: 5px 0 0 0 !important;
+        margin: 6px 0 0 0 !important;
     }
 
     /* Section Headers (Bold & Colorful) */
@@ -54,9 +55,10 @@ st.markdown("""
         font-weight: 800 !important;
         border-left: 5px solid #D4AF37;
         padding-left: 10px;
+        font-size: clamp(18px, 3vw, 24px) !important;
     }
 
-    /* Make All Form Labels, Checkboxes & Inputs Extra Bold & Large */
+    /* Make All Form Labels, Checkboxes & Inputs Extra Bold & Clear */
     label, .stCheckbox label p, .stSelectbox label p, .stTextInput label p, .stNumberInput label p {
         font-size: 16px !important;
         font-weight: 800 !important;
@@ -73,19 +75,19 @@ st.markdown("""
         border-radius: 8px !important;
     }
 
-    /* Submit Button Styling (Vibrant Emerald Green) */
-    div.stButton > button, div[data-testid="stFormSubmitButton"] > button {
+    /* Submit & Action Buttons Styling */
+    div.stButton > button, div[data-testid="stFormSubmitButton"] > button, div.stDownloadButton > button {
         background: linear-gradient(90deg, #059669 0%, #10B981 100%) !important;
         color: #FFFFFF !important;
-        font-size: 18px !important;
+        font-size: 16px !important;
         font-weight: 900 !important;
-        padding: 12px 20px !important;
+        padding: 12px 18px !important;
         border-radius: 10px !important;
         border: none !important;
         box-shadow: 0 4px 10px rgba(5, 150, 105, 0.3) !important;
         transition: 0.3s;
     }
-    div.stButton > button:hover, div[data-testid="stFormSubmitButton"] > button:hover {
+    div.stButton > button:hover, div[data-testid="stFormSubmitButton"] > button:hover, div.stDownloadButton > button:hover {
         background: linear-gradient(90deg, #047857 0%, #059669 100%) !important;
         transform: translateY(-1px);
     }
@@ -93,7 +95,7 @@ st.markdown("""
     /* Form Container Card */
     [data-testid="stForm"] {
         background-color: #FFFFFF;
-        padding: 20px;
+        padding: 18px;
         border-radius: 12px;
         border-top: 4px solid #0F2C59;
         box-shadow: 0 4px 12px rgba(0,0,0,0.08);
@@ -147,7 +149,7 @@ with col1:
         )
         slab_name = st.text_input("2. Slab Name / Code (e.g., Volakas, Grigio Monty):")
         
-        st.markdown("<p style='color:#B45309; font-weight:900; font-size:17px; margin-top:10px;'>3. Select Entry Type, Pieces & Slab Size:</p>", unsafe_allow_html=True)
+        st.markdown("<p style='color:#B45309; font-weight:900; font-size:16px; margin-top:10px;'>3. Select Entry Type, Pieces & Slab Size:</p>", unsafe_allow_html=True)
         st.divider()
         
         # 1. Stock In
@@ -245,8 +247,3 @@ with col2:
             "Stock Available (Checked)": stock_avail_log,
             "Today Cutting": today_cutting,
             "Stock Out (Cutting)": stock_out,
-            "Wastage (Sq.ft)": total_wastage
-        }).fillna(0)
-        
-        summary["Net Balance (In - Out)"] = summary["Stock In"] - summary["Stock Out (Cutting)"]
-        summary = summary.reset_index()
