@@ -150,7 +150,7 @@ with col1:
             chk_in = st.checkbox("📥 Stock In (New Arrival)")
         with c2:
             pcs_in = st.number_input("In Pcs:", min_value=0, step=1, key="in_pcs")
-        size_in = st.text_input("📐 Slab Size for Stock In (e.g., 10x5 ft):", key="size_in")
+        size_in = st.text_input("📐 Slab Size for Stock In (e.g., 2200x4000):", key="size_in")
         st.divider()
             
         # 2. Stock Available
@@ -159,7 +159,7 @@ with col1:
             chk_avail = st.checkbox("📦 Stock Available")
         with c4:
             pcs_avail = st.number_input("Avail Pcs:", min_value=0, step=1, key="avail_pcs")
-        size_avail = st.text_input("📐 Slab Size for Available (e.g., 10x5 ft):", key="size_avail")
+        size_avail = st.text_input("📐 Slab Size for Available (e.g., 2200x4000):", key="size_avail")
         st.divider()
             
         # 3. Today Slabs Cutting
@@ -168,7 +168,7 @@ with col1:
             chk_today = st.checkbox(" Today Slabs Cutting")
         with c6:
             pcs_today = st.number_input("Today Cut Pcs:", min_value=0, step=1, key="today_pcs")
-        size_today = st.text_input("📐 Slab Size for Today Cutting (e.g., 10x5 ft):", key="size_today")
+        size_today = st.text_input("📐 Slab Size for Today Cutting (e.g.,  2200x4000):", key="size_today")
         st.divider()
             
         # 4. Stock Out (Cutting)
@@ -177,7 +177,7 @@ with col1:
             chk_out = st.checkbox("📤 Stock Out (Cutting)")
         with c8:
             pcs_out = st.number_input("Out Pcs:", min_value=0, step=1, key="out_pcs")
-        size_out = st.text_input("📐 Slab Size for Stock Out (e.g., 10x5 ft):", key="size_out")
+        size_out = st.text_input("📐 Slab Size for Stock Out (e.g.,  2200x4000):", key="size_out")
         st.divider()
             
         wastage = st.number_input("♻️ Cutting Wastage (Sq.ft):", min_value=0.0, step=0.5)
