@@ -5,10 +5,8 @@ import json
 import gspread
 import re
 
-# Page Configuration
 st.set_page_config(page_title="Stone Empire Inventory", page_icon="🏛️", layout="wide")
 
-# --- PREMIUM COLORFUL, BOLD & MOBILE-FRIENDLY STYLING ---
 css_code = """
 <style>
 #MainMenu {visibility: hidden;}
@@ -18,100 +16,50 @@ header {visibility: hidden;}
 [data-testid="stToolbar"] {visibility: hidden !important;}
 [data-testid="stDecoration"] {display: none;}
 [data-testid="stStatusWidget"] {visibility: hidden;}
-
 .stApp { background-color: #EEF2F6; }
-
 .company-banner {
     background: linear-gradient(135deg, #0F2C59 0%, #1B427A 100%);
-    padding: 18px 15px;
-    border-radius: 12px;
-    border-bottom: 5px solid #D4AF37;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    margin-bottom: 18px;
-    text-align: center;
+    padding: 18px 15px; border-radius: 12px; border-bottom: 5px solid #D4AF37;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); margin-bottom: 18px; text-align: center;
 }
 .company-banner h1 {
-    color: #FFFFFF !important;
-    font-size: clamp(20px, 4vw, 32px) !important;
-    font-weight: 900 !important;
-    letter-spacing: 0.5px;
-    margin: 0 !important;
-    line-height: 1.3 !important;
+    color: #FFFFFF !important; font-size: clamp(20px, 4vw, 32px) !important;
+    font-weight: 900 !important; margin: 0 !important;
 }
 .company-banner p {
-    color: #F3C623 !important;
-    font-size: clamp(14px, 2.5vw, 18px) !important;
-    font-weight: 700 !important;
-    margin: 6px 0 0 0 !important;
+    color: #F3C623 !important; font-size: clamp(14px, 2.5vw, 18px) !important;
+    font-weight: 700 !important; margin: 6px 0 0 0 !important;
 }
-
 h2, h3 {
-    color: #0F2C59 !important;
-    font-weight: 800 !important;
-    border-left: 5px solid #D4AF37;
-    padding-left: 10px;
-    font-size: clamp(18px, 3vw, 24px) !important;
+    color: #0F2C59 !important; font-weight: 800 !important;
+    border-left: 5px solid #D4AF37; padding-left: 10px;
 }
-
 label, .stCheckbox label p, .stSelectbox label p, .stTextInput label p, .stTextArea label p, .stNumberInput label p, .stDateInput label p {
-    font-size: 15px !important;
-    font-weight: 800 !important;
-    color: #0F2C59 !important;
+    font-size: 15px !important; font-weight: 800 !important; color: #0F2C59 !important;
 }
-
 input[type="text"], input[type="number"], input[type="password"], textarea {
-    font-size: 15px !important;
-    font-weight: 700 !important;
-    color: #111827 !important;
-    background-color: #FFFFFF !important;
-    border: 2px solid #CBD5E1 !important;
-    border-radius: 8px !important;
+    font-size: 15px !important; font-weight: 700 !important; color: #111827 !important;
+    background-color: #FFFFFF !important; border: 2px solid #CBD5E1 !important; border-radius: 8px !important;
 }
-
 div.stButton > button, div[data-testid="stFormSubmitButton"] > button, div.stDownloadButton > button {
     background: linear-gradient(90deg, #059669 0%, #10B981 100%) !important;
-    color: #FFFFFF !important;
-    font-size: 16px !important;
-    font-weight: 900 !important;
-    padding: 12px 18px !important;
-    border-radius: 10px !important;
-    border: none !important;
-    box-shadow: 0 4px 10px rgba(5, 150, 105, 0.3) !important;
-    transition: 0.3s;
+    color: #FFFFFF !important; font-size: 16px !important; font-weight: 900 !important;
+    padding: 12px 18px !important; border-radius: 10px !important; border: none !important;
 }
-div.stButton > button:hover, div[data-testid="stFormSubmitButton"] > button:hover, div.stDownloadButton > button:hover {
-    background: linear-gradient(90deg, #047857 0%, #059669 100%) !important;
-    transform: translateY(-1px);
-}
-
 [data-testid="stForm"] {
-    background-color: #FFFFFF;
-    padding: 18px;
-    border-radius: 12px;
-    border-top: 4px solid #0F2C59;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    background-color: #FFFFFF; padding: 18px; border-radius: 12px;
+    border-top: 4px solid #0F2C59; box-shadow: 0 4px 12px rgba(0,0,0,0.08);
 }
-
 .sqft-calc-box {
     background: linear-gradient(135deg, #0F2C59 0%, #1B427A 100%);
-    color: #FFFFFF;
-    padding: 12px 15px;
-    border-radius: 10px;
-    border-left: 5px solid #D4AF37;
-    margin: 8px 0 14px 0;
-    text-align: center;
+    color: #FFFFFF; padding: 12px 15px; border-radius: 10px;
+    border-left: 5px solid #D4AF37; margin: 8px 0 14px 0; text-align: center;
 }
-
 .company-footer {
     background: linear-gradient(135deg, #0F2C59 0%, #1B427A 100%);
-    color: #F3C623;
-    text-align: center;
-    padding: 15px 10px;
-    border-radius: 10px;
-    border-top: 4px solid #D4AF37;
-    font-size: 15px;
-    font-weight: 800;
-    margin-top: 30px;
+    color: #F3C623; text-align: center; padding: 15px 10px;
+    border-radius: 10px; border-top: 4px solid #D4AF37;
+    font-size: 15px; font-weight: 800; margin-top: 30px;
 }
 </style>
 """
@@ -123,13 +71,11 @@ EXPECTED_HEADERS = (
     "Entry Type", "Pieces", "Project Name"
 )
 
-# --- CONNECT TO GOOGLE SHEETS ---
 @st.cache_resource
 def get_worksheet():
     creds_dict = json.loads(st.secrets["gcp_service_account"])
     client = gspread.service_account_from_dict(creds_dict)
-    sheet = client.open("Stone_Empire_Database").sheet1
-    return sheet
+    return client.open("Stone_Empire_Database").sheet1
 
 try:
     sheet = get_worksheet()
@@ -137,7 +83,6 @@ except Exception as e:
     st.error(f"⚠️ Google Sheet Connection Error: {e}")
     st.stop()
 
-# Auto Sq.ft Helper Function
 def calc_sqft(size_text, qty=1):
     if not size_text:
         return 0.0, 0.0
@@ -150,7 +95,6 @@ def calc_sqft(size_text, qty=1):
         return round(one_slab, 2), round(total, 2)
     return 0.0, 0.0
 
-# Load existing data from Google Sheet safely
 def load_data():
     raw = sheet.get_all_values()
     if not raw or len(raw) < 2:
@@ -169,19 +113,17 @@ df = load_data()
 kl_tz = timezone(timedelta(hours=8))
 now_kl = datetime.now(kl_tz)
 
-# --- CUSTOM COLORFUL BANNER ---
-st.markdown("""
-    <div class="company-banner">
-        <h1>🏛️ STONE EMPIRE MARKETING SDN BHD</h1>
-        <p>Slab Inventory & Cutting Wastage Management System</p>
-    </div>
-""", unsafe_allow_html=True)
+st.markdown(
+    '<div class="company-banner">'
+    '<h1>🏛️ STONE EMPIRE MARKETING SDN BHD</h1>'
+    '<p>Slab Inventory & Cutting Wastage Management System</p>'
+    '</div>',
+    unsafe_allow_html=True
+)
 
 col1, col2 = st.columns((1.1, 1.6))
-# --- LEFT COLUMN: WORKER ENTRY FORM ---
 with col1:
     st.subheader("👷 Worker Entry Form")
-    
     with st.expander("📐 Instant Slab Sq.ft Calculator (Click to Check Size)", expanded=True):
         qc1, qc2 = st.columns(2)
         quick_size = qc1.text_input("Size (mm):", value="2200x4000", key="q_size")
@@ -202,67 +144,44 @@ with col1:
             "1. Material Category:",
             ("Marble", "Neolith", "Genesis", "Granite", "Quartz", "Sintered Stone", "Onyx")
         )
-        
-        st.markdown("<p style='color:#B45309; font-weight:900; font-size:16px; margin-top:10px;'>2. Fill Any Section Below (Slab Name, Pieces & Size):</p>", unsafe_allow_html=True)
+        st.markdown("<p style='color:#B45309; font-weight:900; font-size:16px; margin-top:10px;'>2. Fill Any Section Below:</p>", unsafe_allow_html=True)
         st.divider()
-        
-        # 1. Stock In (New Arrival)
+
         c1, c2 = st.columns((1.3, 1))
         chk_in = c1.checkbox("📥 Stock In (New Arrival)")
         pcs_in = c2.number_input("In Pcs:", min_value=0, step=1, key="in_pcs")
         name_in = st.text_input("Stock In Slab Name:", placeholder="e.g. Volakas White", key="name_in")
         size_in = st.text_input("Slab Size for Stock In (e.g. 2200x4000):", key="size_in")
         st.divider()
-            
-        # 2. Stock Available
+
         c3, c4 = st.columns((1.3, 1))
         chk_avail = c3.checkbox("📦 Stock Available")
         pcs_avail = c4.number_input("Avail Pcs:", min_value=0, step=1, key="avail_pcs")
         name_avail = st.text_input("Available Slab Name:", placeholder="e.g. Grigio Monty", key="name_avail")
         size_avail = st.text_input("Slab Size for Available (e.g. 2200x4000):", key="size_avail")
         st.divider()
-            
-        # 3. Today Slabs Cutting (Supports 8-10 slab names)
+
         c5, c6 = st.columns((1.3, 1))
         chk_today = c5.checkbox("🪚 Today Slabs Cutting")
         pcs_today = c6.number_input("Today Cut Pcs:", min_value=0, step=1, key="today_pcs")
-        name_today = st.text_area(
-            "Today Cutting Slab Names (8-10 items allowed):",
-            placeholder="e.g. Volakas, Calacatta, Nero Marquina, Carrara, Statuario...",
-            height=90,
-            key="name_today"
-        )
+        name_today = st.text_area("Today Cutting Slab Names (8-10 items):", placeholder="Volakas, Calacatta, Nero Marquina...", height=90, key="name_today")
         size_today = st.text_input("Slab Size for Today Cutting (e.g. 2200x4000):", key="size_today")
         st.divider()
-            
-        # 4. Stock Out (Cutting) (Supports 8-10 slab names)
+
         c7, c8 = st.columns((1.3, 1))
         chk_out = c7.checkbox("📤 Stock Out (Cutting)")
         pcs_out = c8.number_input("Out Pcs:", min_value=0, step=1, key="out_pcs")
-        name_out = st.text_area(
-            "Stock Out Slab Names (8-10 items allowed):",
-            placeholder="e.g. Volakas, Calacatta, Nero Marquina, Carrara, Statuario...",
-            height=90,
-            key="name_out"
-        )
+        name_out = st.text_area("Stock Out Slab Names (8-10 items):", placeholder="Volakas, Calacatta, Nero Marquina...", height=90, key="name_out")
         size_out = st.text_input("Slab Size for Stock Out (e.g. 2200x4000):", key="size_out")
         st.divider()
-            
-        # Project Name Box (Supports 8-10 project names)
-        project_names = st.text_area(
-            "🏗️ Project Names (8-10 projects allowed):",
-            placeholder="e.g. Pavilion Damansara, TRX Tower, Genting SkyWorlds, Sunway Velocity...",
-            height=90,
-            key="project_names"
-        )
-        
+
+        project_names = st.text_area("🏗️ Project Names (8-10 projects):", placeholder="Pavilion Damansara, TRX Tower, Genting...", height=90, key="project_names")
         submitted = st.form_submit_button("✅ SUBMIT ENTRY TO DATABASE", use_container_width=True)
 
         if submitted:
             entry_time = datetime.now(kl_tz).strftime("%Y-%m-%d %H:%M")
             proj_clean = ", ".join([p.strip() for p in project_names.splitlines() if p.strip()]) if project_names.strip() else "-"
             rows_to_append = list()
-            
             if not sheet.get_all_values():
                 sheet.append_row(list(EXPECTED_HEADERS))
 
@@ -272,21 +191,21 @@ with col1:
                 _, sq_in = calc_sqft(s_in, pcs_in)
                 size_label_in = f"{s_in} ({sq_in} Sq.ft)" if sq_in > 0 else s_in
                 rows_to_append.append(list((entry_time, category, n_in, "-", "-", "-", size_label_in, "Stock In (New Arrival)", int(pcs_in), proj_clean)))
-                
+
             if chk_avail or pcs_avail > 0 or name_avail.strip() or size_avail.strip():
                 n_av = name_avail.strip().title() if name_avail.strip() else "General Slab"
                 s_av = size_avail.strip() if size_avail.strip() else "Standard"
                 _, sq_av = calc_sqft(s_av, pcs_avail)
                 size_label_av = f"{s_av} ({sq_av} Sq.ft)" if sq_av > 0 else s_av
                 rows_to_append.append(list((entry_time, category, "-", n_av, "-", "-", size_label_av, "Stock Available", int(pcs_avail), proj_clean)))
-                
+
             if chk_today or pcs_today > 0 or name_today.strip() or size_today.strip():
                 n_td = ", ".join([x.strip().title() for x in name_today.splitlines() if x.strip()]) if name_today.strip() else "General Slab"
                 s_td = size_today.strip() if size_today.strip() else "Standard"
                 _, sq_td = calc_sqft(s_td, pcs_today)
                 size_label_td = f"{s_td} ({sq_td} Sq.ft)" if sq_td > 0 else s_td
                 rows_to_append.append(list((entry_time, category, "-", "-", n_td, "-", size_label_td, "Today Slabs Cutting", int(pcs_today), proj_clean)))
-                
+
             if chk_out or pcs_out > 0 or name_out.strip() or size_out.strip():
                 n_ot = ", ".join([x.strip().title() for x in name_out.splitlines() if x.strip()]) if name_out.strip() else "General Slab"
                 s_ot = size_out.strip() if size_out.strip() else "Standard"
@@ -303,21 +222,18 @@ with col1:
                 st.rerun()
             else:
                 st.warning("⚠️ Please fill at least one box before submitting.")
-
-# --- RIGHT COLUMN: BOSS LIVE DASHBOARD, FILTER & DOWNLOAD ---
 with col2:
     st.subheader("📊 Boss Live Stock Summary")
-    
     filter_option = st.selectbox(
         "📅 Filter Report By Period:",
         ("All Time", "Today (Daily)", "This Week (7 Days)", "This Month (Monthly)", "This Year (Yearly)", "Custom Date")
     )
-    
+
     filtered_df = df.copy()
     if not filtered_df.empty:
         filtered_df["Parsed_Date"] = pd.to_datetime(filtered_df["Date & Time"], errors="coerce")
         today_date = now_kl.date()
-        
+
         if filter_option == "Today (Daily)":
             filtered_df = filtered_df[filtered_df["Parsed_Date"].dt.date == today_date]
         elif filter_option == "This Week (7 Days)":
@@ -333,7 +249,7 @@ with col2:
         elif filter_option == "Custom Date":
             selected_date = st.date_input("Select Specific Date:", value=today_date)
             filtered_df = filtered_df[filtered_df["Parsed_Date"].dt.date == selected_date]
-            
+
         if "Parsed_Date" in filtered_df.columns:
             filtered_df = filtered_df.drop(columns=["Parsed_Date"])
 
@@ -355,7 +271,47 @@ with col2:
             s_ot = grp[grp["Entry Type"] == "Stock Out (Cutting)"]["Pieces"].sum()
             net_bal = (s_in + s_av) - (s_td + s_ot)
             projs = ", ".join(sorted(set([str(p) for p in grp["Project Name"] if str(p).strip() and str(p) != "-"])))
-            
             summary_list.append({
                 "Category": cat,
                 "Slab Name": s_name,
+                "Slab Size": s_size,
+                "Stock In": int(s_in),
+                "Stock Avail": int(s_av),
+                "Today Cut": int(s_td),
+                "Stock Out": int(s_ot),
+                "Net Balance": int(net_bal),
+                "Projects": projs if projs else "-"
+            })
+        st.dataframe(pd.DataFrame(summary_list), use_container_width=True, hide_index=True)
+
+        st.subheader("📋 Detailed Records Log")
+        display_df = filtered_df.drop(columns=["Active_Slab"], errors="ignore")
+        st.dataframe(display_df.iloc[::-1], use_container_width=True, hide_index=True)
+
+        csv_export = display_df.to_csv(index=False).encode("utf-8")
+        st.download_button(
+            label=f"📥 DOWNLOAD REPORT ({filter_option.upper()})",
+            data=csv_export,
+            file_name=f"Stone_Empire_{filter_option.replace(' ', '_')}_{now_kl.strftime('%Y-%m-%d')}.csv",
+            mime="text/csv",
+            use_container_width=True
+        )
+    else:
+        st.info("No records found for the selected time period.")
+
+    st.divider()
+    with st.expander("🔐 Admin Controls (Reset Database)"):
+        pin_input = st.text_input("Enter Admin PIN:", type="password", placeholder="Enter PIN")
+        if pin_input == "2026":
+            if st.button("🗑️ DELETE ALL DATA & START FRESH", use_container_width=True):
+                sheet.clear()
+                sheet.append_row(list(EXPECTED_HEADERS))
+                st.success("✅ All old data deleted! New 10-column headers added.")
+                st.rerun()
+        elif pin_input != "":
+            st.error("❌ Wrong Admin PIN!")
+
+st.markdown(
+    '<div class="company-footer">🏛️ Stone Empire Marketing Sdn Bhd | Slab Inventory & Cutting Wastage Management System</div>',
+    unsafe_allow_html=True
+)
