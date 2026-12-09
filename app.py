@@ -224,6 +224,7 @@ with col2:
             df["Slab Size"] = "Standard"
         df["Slab Size"] = df["Slab Size"].replace("", "Standard").fillna("Standard")
         df.columns = df.columns.astype(str).str.strip()
+        df = df.loc[:, ~df.columns.duplicated()]
         if "Pieces" not in df.columns:
             df["Pieces"] = 0
         if "Wastage (Sq.ft)" not in df.columns:
