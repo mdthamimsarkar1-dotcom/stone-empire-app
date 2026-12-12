@@ -162,7 +162,7 @@ with col1:
         st.divider()
 
         c5, c6 = st.columns((1.3, 1))
-        chk_today = c5.checkbox("🪚 Today Slabs Cutting")
+        chk_today = c5.checkbox(" Today Slabs Cutting")
         pcs_today = c6.number_input("Today Cut Pcs:", min_value=0, step=1, key="today_pcs")
         name_today = st.text_area("Today Cutting Slab Names (8-10 items):", placeholder="Volakas, Calacatta, Nero Marquina...", height=90, key="name_today")
         size_today = st.text_input("Slab Size for Today Cutting (e.g. 2200x4000):", key="size_today")
