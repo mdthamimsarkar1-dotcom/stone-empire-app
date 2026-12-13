@@ -239,95 +239,94 @@ with col1:
                     st.rerun()
                 else:
                     st.warning("⚠️ Please fill at least one box before submitting.")
-                    with col2:
-    st.subheader("📊 Boss Live Stock Summary")
-    filter_option = st.selectbox(
-        "📅 Filter Report By Period:",
-        ("All Time", "Today (Daily)", "This Week (7 Days)", "This Month (Monthly)", "This Year (Yearly)", "Custom Date")
+                   col2.subheader("📊 Boss Live Stock Summary")
+filter_option = col2.selectbox(
+    "📅 Filter Report By Period:",
+    ("All Time", "Today (Daily)", "This Week (7 Days)", "This Month (Monthly)", "This Year (Yearly)", "Custom Date")
+)
+
+filtered_df = df.copy()
+if not filtered_df.empty:
+    filtered_df["Parsed_Date"] = pd.to_datetime(filtered_df["Date & Time"], errors="coerce")
+    today_date = now_kl.date()
+
+    if filter_option == "Today (Daily)":
+        filtered_df = filtered_df[filtered_df["Parsed_Date"].dt.date == today_date]
+    elif filter_option == "This Week (7 Days)":
+        week_ago = today_date - timedelta(days=7)
+        filtered_df = filtered_df[filtered_df["Parsed_Date"].dt.date >= week_ago]
+    elif filter_option == "This Month (Monthly)":
+        filtered_df = filtered_df[
+            (filtered_df["Parsed_Date"].dt.year == today_date.year) &
+            (filtered_df["Parsed_Date"].dt.month == today_date.month)
+        ]
+    elif filter_option == "This Year (Yearly)":
+        filtered_df = filtered_df[filtered_df["Parsed_Date"].dt.year == today_date.year]
+    elif filter_option == "Custom Date":
+        selected_date = col2.date_input("Select Specific Date:", value=today_date)
+        filtered_df = filtered_df[filtered_df["Parsed_Date"].dt.date == selected_date]
+
+    if "Parsed_Date" in filtered_df.columns:
+        filtered_df = filtered_df.drop(columns=["Parsed_Date"])
+
+if not filtered_df.empty:
+    def get_active_slab(row):
+        for col in ("Stock In Slab", "Available Slab", "Today Cutting Slab", "Stock Out Slab"):
+            val = str(row.get(col, "")).strip()
+            if val and val != "-":
+                return val
+        return "General Slab"
+
+    filtered_df["Active_Slab"] = filtered_df.apply(get_active_slab, axis=1)
+    summary_list = list()
+    grouped = filtered_df.groupby(list(("Category", "Active_Slab", "Slab Size")), as_index=False)
+    for (cat, s_name, s_size), grp in grouped:
+        s_in = grp[grp["Entry Type"] == "Stock In (New Arrival)"]["Pieces"].sum()
+        s_av = grp[grp["Entry Type"] == "Stock Available"]["Pieces"].sum()
+        s_td = grp[grp["Entry Type"] == "Today Slabs Cutting"]["Pieces"].sum()
+        s_ot = grp[grp["Entry Type"] == "Stock Out (Cutting)"]["Pieces"].sum()
+        net_bal = (s_in + s_av) - (s_td + s_ot)
+        projs = ", ".join(sorted(set([str(p) for p in grp["Project Name"] if str(p).strip() and str(p) != "-"])))
+        summary_list.append({
+            "Category": cat,
+            "Slab Name": s_name,
+            "Slab Size": s_size,
+            "Stock In": int(s_in),
+            "Stock Avail": int(s_av),
+            "Today Cut": int(s_td),
+            "Stock Out": int(s_ot),
+            "Net Balance": int(net_bal),
+            "Projects": projs if projs else "-"
+        })
+    col2.dataframe(pd.DataFrame(summary_list), use_container_width=True, hide_index=True)
+
+    col2.subheader("📋 Detailed Records Log")
+    display_df = filtered_df.drop(columns=["Active_Slab"], errors="ignore")
+    col2.dataframe(display_df.iloc[::-1], use_container_width=True, hide_index=True)
+
+    csv_export = display_df.to_csv(index=False).encode("utf-8")
+    col2.download_button(
+        label=f"📥 DOWNLOAD REPORT ({filter_option.upper()})",
+        data=csv_export,
+        file_name=f"Stone_Empire_{filter_option.replace(' ', '')}{now_kl.strftime('%Y-%m-%d')}.csv",
+        mime="text/csv",
+        use_container_width=True
     )
+else:
+    col2.info("No records found for the selected time period.")
 
-    filtered_df = df.copy()
-    if not filtered_df.empty:
-        filtered_df["Parsed_Date"] = pd.to_datetime(filtered_df["Date & Time"], errors="coerce")
-        today_date = now_kl.date()
-
-        if filter_option == "Today (Daily)":
-            filtered_df = filtered_df[filtered_df["Parsed_Date"].dt.date == today_date]
-        elif filter_option == "This Week (7 Days)":
-            week_ago = today_date - timedelta(days=7)
-            filtered_df = filtered_df[filtered_df["Parsed_Date"].dt.date >= week_ago]
-        elif filter_option == "This Month (Monthly)":
-            filtered_df = filtered_df[
-                (filtered_df["Parsed_Date"].dt.year == today_date.year) &
-                (filtered_df["Parsed_Date"].dt.month == today_date.month)
-            ]
-        elif filter_option == "This Year (Yearly)":
-            filtered_df = filtered_df[filtered_df["Parsed_Date"].dt.year == today_date.year]
-        elif filter_option == "Custom Date":
-            selected_date = st.date_input("Select Specific Date:", value=today_date)
-            filtered_df = filtered_df[filtered_df["Parsed_Date"].dt.date == selected_date]
-
-        if "Parsed_Date" in filtered_df.columns:
-            filtered_df = filtered_df.drop(columns=["Parsed_Date"])
-
-    if not filtered_df.empty:
-        def get_active_slab(row):
-            for col in ("Stock In Slab", "Available Slab", "Today Cutting Slab", "Stock Out Slab"):
-                val = str(row.get(col, "")).strip()
-                if val and val != "-":
-                    return val
-            return "General Slab"
-
-        filtered_df["Active_Slab"] = filtered_df.apply(get_active_slab, axis=1)
-        summary_list = list()
-        grouped = filtered_df.groupby(list(("Category", "Active_Slab", "Slab Size")), as_index=False)
-        for (cat, s_name, s_size), grp in grouped:
-            s_in = grp[grp["Entry Type"] == "Stock In (New Arrival)"]["Pieces"].sum()
-            s_av = grp[grp["Entry Type"] == "Stock Available"]["Pieces"].sum()
-            s_td = grp[grp["Entry Type"] == "Today Slabs Cutting"]["Pieces"].sum()
-            s_ot = grp[grp["Entry Type"] == "Stock Out (Cutting)"]["Pieces"].sum()
-            net_bal = (s_in + s_av) - (s_td + s_ot)
-            projs = ", ".join(sorted(set([str(p) for p in grp["Project Name"] if str(p).strip() and str(p) != "-"])))
-            summary_list.append({
-                "Category": cat,
-                "Slab Name": s_name,
-                "Slab Size": s_size,
-                "Stock In": int(s_in),
-                "Stock Avail": int(s_av),
-                "Today Cut": int(s_td),
-                "Stock Out": int(s_ot),
-                "Net Balance": int(net_bal),
-                "Projects": projs if projs else "-"
-            })
-        st.dataframe(pd.DataFrame(summary_list), use_container_width=True, hide_index=True)
-
-        st.subheader("📋 Detailed Records Log")
-        display_df = filtered_df.drop(columns=["Active_Slab"], errors="ignore")
-        st.dataframe(display_df.iloc[::-1], use_container_width=True, hide_index=True)
-
-        csv_export = display_df.to_csv(index=False).encode("utf-8")
-        st.download_button(
-            label=f"📥 DOWNLOAD REPORT ({filter_option.upper()})",
-            data=csv_export,
-            file_name=f"Stone_Empire_{filter_option.replace(' ', '')}{now_kl.strftime('%Y-%m-%d')}.csv",
-            mime="text/csv",
-            use_container_width=True
-        )
-    else:
-        st.info("No records found for the selected time period.")
-
-    st.divider()
-    with st.expander("🔐 Admin Controls (Reset Database)"):
-        pin_input = st.text_input("Enter Admin PIN:", type="password", placeholder="Enter PIN")
-        if pin_input == "2026":
-            if st.button("🗑️ DELETE ALL DATA & START FRESH", use_container_width=True):
-                sheet.clear()
-                sheet.append_row(list(EXPECTED_HEADERS))
-                st.success("✅ All old data deleted! New 10-column headers added.")
-                time.sleep(1)
-                st.rerun()
-        elif pin_input != "":
-            st.error("❌ Wrong Admin PIN!")
+col2.divider()
+with col2.expander("🔐 Admin Controls (Reset Database)"):
+    pin_input = st.text_input("Enter Admin PIN:", type="password", placeholder="Enter PIN")
+    if pin_input == "2026":
+        if st.button("🗑️ DELETE ALL DATA & START FRESH", use_container_width=True):
+            sheet.clear()
+            sheet.append_row(list(EXPECTED_HEADERS))
+            st.success("✅ All old data deleted! New 10-column headers added.")
+            time.sleep(1)
+            st.rerun()
+    elif pin_input != "":
+        st.error("❌ Wrong Admin PIN!")
 
 st.markdown(
     '<div class="company-footer">🏛️ Stone Empire Marketing Sdn Bhd | Slab Inventory &amp; Cutting Wastage Management System</div>',
