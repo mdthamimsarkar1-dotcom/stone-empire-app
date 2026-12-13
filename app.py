@@ -4,6 +4,7 @@ from datetime import datetime, timezone, timedelta
 import json
 import gspread
 import re
+import time
 
 st.set_page_config(page_title="Stone Empire Inventory", page_icon="🏛️", layout="wide")
 
@@ -116,7 +117,7 @@ now_kl = datetime.now(kl_tz)
 st.markdown(
     '<div class="company-banner">'
     '<h1>🏛️ STONE EMPIRE MARKETING SDN BHD</h1>'
-    '<p>Slab Inventory & Cutting Wastage Management System</p>'
+    '<p>Slab Inventory &amp; Cutting Wastage Management System</p>'
     '</div>',
     unsafe_allow_html=True
 )
@@ -139,6 +140,20 @@ with col1:
                 unsafe_allow_html=True
             )
 
+    if "worker_unlocked" not in st.session_state:
+        st.session_state["worker_unlocked"] = False
+
+    if not st.session_state["worker_unlocked"]:
+        st.warning("🔒 Entry Form is Locked! Enter Staff PIN once to unlock submission.")
+        pin_col1, pin_col2 = st.columns((1.5, 1))
+        entered_pin = pin_col1.text_input("Enter Staff PIN:", type="password", placeholder="**", key="staff_pin_box", label_visibility="collapsed")
+        if pin_col2.button("🔓 UNLOCK FORM", use_container_width=True):
+            if entered_pin in ("1111", "2026"):
+                st.session_state["worker_unlocked"] = True
+                st.rerun()
+            else:
+                st.error("❌ Wrong PIN!")
+
     with st.form("stock_entry_form", clear_on_submit=True):
         category = st.selectbox(
             "1. Material Category:",
@@ -160,9 +175,8 @@ with col1:
         name_avail = st.text_input("Available Slab Name:", placeholder="e.g. Grigio Monty", key="name_avail")
         size_avail = st.text_input("Slab Size for Available (e.g. 2200x4000):", key="size_avail")
         st.divider()
-
         c5, c6 = st.columns((1.3, 1))
-        chk_today = c5.checkbox(" Today Slabs Cutting")
+        chk_today = c5.checkbox("Today Slabs Cutting")
         pcs_today = c6.number_input("Today Cut Pcs:", min_value=0, step=1, key="today_pcs")
         name_today = st.text_area("Today Cutting Slab Names (8-10 items):", placeholder="Volakas, Calacatta, Nero Marquina...", height=90, key="name_today")
         size_today = st.text_input("Slab Size for Today Cutting (e.g. 2200x4000):", key="size_today")
@@ -179,50 +193,53 @@ with col1:
         submitted = st.form_submit_button("✅ SUBMIT ENTRY TO DATABASE", use_container_width=True)
 
         if submitted:
-            entry_time = datetime.now(kl_tz).strftime("%Y-%m-%d %H:%M")
-            proj_clean = ", ".join([p.strip() for p in project_names.splitlines() if p.strip()]) if project_names.strip() else "-"
-            rows_to_append = list()
-            if not sheet.get_all_values():
-                sheet.append_row(list(EXPECTED_HEADERS))
-
-            if chk_in or pcs_in > 0 or name_in.strip() or size_in.strip():
-                n_in = name_in.strip().title() if name_in.strip() else "General Slab"
-                s_in = size_in.strip() if size_in.strip() else "Standard"
-                _, sq_in = calc_sqft(s_in, pcs_in)
-                size_label_in = f"{s_in} ({sq_in} Sq.ft)" if sq_in > 0 else s_in
-                rows_to_append.append(list((entry_time, category, n_in, "-", "-", "-", size_label_in, "Stock In (New Arrival)", int(pcs_in), proj_clean)))
-
-            if chk_avail or pcs_avail > 0 or name_avail.strip() or size_avail.strip():
-                n_av = name_avail.strip().title() if name_avail.strip() else "General Slab"
-                s_av = size_avail.strip() if size_avail.strip() else "Standard"
-                _, sq_av = calc_sqft(s_av, pcs_avail)
-                size_label_av = f"{s_av} ({sq_av} Sq.ft)" if sq_av > 0 else s_av
-                rows_to_append.append(list((entry_time, category, "-", n_av, "-", "-", size_label_av, "Stock Available", int(pcs_avail), proj_clean)))
-
-            if chk_today or pcs_today > 0 or name_today.strip() or size_today.strip():
-                n_td = ", ".join([x.strip().title() for x in name_today.splitlines() if x.strip()]) if name_today.strip() else "General Slab"
-                s_td = size_today.strip() if size_today.strip() else "Standard"
-                _, sq_td = calc_sqft(s_td, pcs_today)
-                size_label_td = f"{s_td} ({sq_td} Sq.ft)" if sq_td > 0 else s_td
-                rows_to_append.append(list((entry_time, category, "-", "-", n_td, "-", size_label_td, "Today Slabs Cutting", int(pcs_today), proj_clean)))
-
-            if chk_out or pcs_out > 0 or name_out.strip() or size_out.strip():
-                n_ot = ", ".join([x.strip().title() for x in name_out.splitlines() if x.strip()]) if name_out.strip() else "General Slab"
-                s_ot = size_out.strip() if size_out.strip() else "Standard"
-                _, sq_ot = calc_sqft(s_ot, pcs_out)
-                size_label_ot = f"{s_ot} ({sq_ot} Sq.ft)" if sq_ot > 0 else s_ot
-                rows_to_append.append(list((entry_time, category, "-", "-", "-", n_ot, size_label_ot, "Stock Out (Cutting)", int(pcs_out), proj_clean)))
-
-            if not rows_to_append and project_names.strip():
-                rows_to_append.append(list((entry_time, category, "-", "-", "-", "-", "Standard", "Project Entry", 0, proj_clean)))
-
-            if rows_to_append:
-                sheet.append_rows(rows_to_append)
-                st.toast("✅ Saved & Live Summary Updated!", icon="🎉")
-                st.rerun()
+            if not st.session_state["worker_unlocked"]:
+                st.error("🔒 Submission Blocked! Please enter the Staff PIN above to unlock first.")
             else:
-                st.warning("⚠️ Please fill at least one box before submitting.")
-with col2:
+                entry_time = datetime.now(kl_tz).strftime("%Y-%m-%d %H:%M")
+                proj_clean = ", ".join([p.strip() for p in project_names.splitlines() if p.strip()]) if project_names.strip() else "-"
+                rows_to_append = list()
+                if not sheet.get_all_values():
+                    sheet.append_row(list(EXPECTED_HEADERS))
+
+                if chk_in or pcs_in > 0 or name_in.strip() or size_in.strip():
+                    n_in = name_in.strip().title() if name_in.strip() else "General Slab"
+                    s_in = size_in.strip() if size_in.strip() else "Standard"
+                    _, sq_in = calc_sqft(s_in, pcs_in)
+                    size_label_in = f"{s_in} ({sq_in} Sq.ft)" if sq_in > 0 else s_in
+                    rows_to_append.append(list((entry_time, category, n_in, "-", "-", "-", size_label_in, "Stock In (New Arrival)", int(pcs_in), proj_clean)))
+
+                if chk_avail or pcs_avail > 0 or name_avail.strip() or size_avail.strip():
+                    n_av = name_avail.strip().title() if name_avail.strip() else "General Slab"
+                    s_av = size_avail.strip() if size_avail.strip() else "Standard"
+                    _, sq_av = calc_sqft(s_av, pcs_avail)
+                    size_label_av = f"{s_av} ({sq_av} Sq.ft)" if sq_av > 0 else s_av
+                    rows_to_append.append(list((entry_time, category, "-", n_av, "-", "-", size_label_av, "Stock Available", int(pcs_avail), proj_clean)))
+
+                if chk_today or pcs_today > 0 or name_today.strip() or size_today.strip():
+                    n_td = ", ".join([x.strip().title() for x in name_today.splitlines() if x.strip()]) if name_today.strip() else "General Slab"
+                    s_td = size_today.strip() if size_today.strip() else "Standard"
+                    _, sq_td = calc_sqft(s_td, pcs_today)
+                    size_label_td = f"{s_td} ({sq_td} Sq.ft)" if sq_td > 0 else s_td
+                    rows_to_append.append(list((entry_time, category, "-", "-", n_td, "-", size_label_td, "Today Slabs Cutting", int(pcs_today), proj_clean)))
+
+                if chk_out or pcs_out > 0 or name_out.strip() or size_out.strip():
+                    n_ot = ", ".join([x.strip().title() for x in name_out.splitlines() if x.strip()]) if name_out.strip() else "General Slab"
+                    s_ot = size_out.strip() if size_out.strip() else "Standard"
+                    _, sq_ot = calc_sqft(s_ot, pcs_out)
+                    size_label_ot = f"{s_ot} ({sq_ot} Sq.ft)" if sq_ot > 0 else s_ot
+                    rows_to_append.append(list((entry_time, category, "-", "-", "-", n_ot, size_label_ot, "Stock Out (Cutting)", int(pcs_out), proj_clean)))
+
+                if not rows_to_append and project_names.strip():
+                    rows_to_append.append(list((entry_time, category, "-", "-", "-", "-", "Standard", "Project Entry", 0, proj_clean)))
+
+                if rows_to_append:
+                    sheet.append_rows(rows_to_append)
+                    time.sleep(1)
+                    st.rerun()
+                else:
+                    st.warning("⚠️ Please fill at least one box before submitting.")
+                    with col2:
     st.subheader("📊 Boss Live Stock Summary")
     filter_option = st.selectbox(
         "📅 Filter Report By Period:",
@@ -292,7 +309,7 @@ with col2:
         st.download_button(
             label=f"📥 DOWNLOAD REPORT ({filter_option.upper()})",
             data=csv_export,
-            file_name=f"Stone_Empire_{filter_option.replace(' ', '_')}_{now_kl.strftime('%Y-%m-%d')}.csv",
+            file_name=f"Stone_Empire_{filter_option.replace(' ', '')}{now_kl.strftime('%Y-%m-%d')}.csv",
             mime="text/csv",
             use_container_width=True
         )
@@ -307,11 +324,12 @@ with col2:
                 sheet.clear()
                 sheet.append_row(list(EXPECTED_HEADERS))
                 st.success("✅ All old data deleted! New 10-column headers added.")
+                time.sleep(1)
                 st.rerun()
         elif pin_input != "":
             st.error("❌ Wrong Admin PIN!")
 
 st.markdown(
-    '<div class="company-footer">🏛️ Stone Empire Marketing Sdn Bhd | Slab Inventory & Cutting Wastage Management System</div>',
+    '<div class="company-footer">🏛️ Stone Empire Marketing Sdn Bhd | Slab Inventory &amp; Cutting Wastage Management System</div>',
     unsafe_allow_html=True
 )
