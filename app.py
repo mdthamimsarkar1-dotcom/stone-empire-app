@@ -238,8 +238,8 @@ with col1:
                     time.sleep(1)
                     st.rerun()
                 else:
-                    st.warning("⚠️ Please fill at least one box before submitting.")
-                   col2.subheader("📊 Boss Live Stock Summary")
+st.warning("⚠️ Please fill at least one box before submitting.")
+col2.subheader("📊 Boss Live Stock Summary")
 filter_option = col2.selectbox(
     "📅 Filter Report By Period:",
     ("All Time", "Today (Daily)", "This Week (7 Days)", "This Month (Monthly)", "This Year (Yearly)", "Custom Date")
